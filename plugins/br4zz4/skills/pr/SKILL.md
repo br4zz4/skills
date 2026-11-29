@@ -115,4 +115,4 @@ After opening the PR, always ask:
 - When splitting, two PRs may touch the same file — what matters is that each PR is consistent and atomic, not that files are exclusive
 - Stacked PRs: base of PR n+1 is the branch of PR n; the `## SEQUENCE` section lists them in merge order
 - Merge with `--merge` by default; squash or rebase when the repo ruleset or the PR's commits call for it
-- Pode pushar a branch e abrir o PR direto, **sem pedir autorização antes** — o usuário autorizou a criação de PRs. Merge na `main` (e staging) também é autorizado de forma permanente: depois do CI verde, mergeie (`--merge`, na ordem da pilha). Nunca produção.
+- Pode pushar a branch e abrir o PR direto, **sem pedir autorização antes** — o usuário autorizou a criação de PRs. Merge na `main` (e staging) também é autorizado de forma permanente: depois do CI verde, mergeie (`--merge`, na ordem da pilha). Nunca produção. **Mergeie sempre, sem perguntar, a menos que o usuário diga para não fazer** ("não faça merge", "espera"). Se o PR ficar `behind`, faça merge da `main` na branch, rode a suíte, empurre e espere o CI de novo; nunca contorne a regra de branch nem force o merge.

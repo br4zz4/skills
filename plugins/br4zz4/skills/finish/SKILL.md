@@ -72,7 +72,7 @@ git push -u origin <branch>
 
 Then apply `br4zz4:pr`. For stacked PRs, open them in the spec's sequence order. After opening, offer a review only if the reviewer has not already run for this spec.
 
-Merging into `main` (and so into staging) is always authorized: once a PR's CI is green, merge it with a normal merge (`gh pr merge <n> --merge`), in the stack's order, retargeting each next PR to `main` (`gh pr edit <n> --base main`) and waiting for `CLEAN`. Never merge on a red check (fix at the origin), never force-push, never go to production.
+Merging into `main` (and so into staging) is always authorized, **by default and without asking**; only an explicit "do not merge" from the user stops it. When the PR is `behind`, merge `main` into the branch (never rebase), rerun the suite, push and wait for CI again. Do not end a turn with a green PR left unmerged, and do not ask "want me to merge?": once a PR's CI is green, merge it with a normal merge (`gh pr merge <n> --merge`), in the stack's order, retargeting each next PR to `main` (`gh pr edit <n> --base main`) and waiting for `CLEAN`. Never merge on a red check (fix at the origin), never force-push, never go to production.
 
 ### `integration: main`
 
