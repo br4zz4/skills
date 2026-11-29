@@ -60,8 +60,8 @@ Skip any step = making a claim without evidence
 # Run the test file for the task
 <test command> <path>
 
-# Run the full suite to check regressions
-<test command>
+# Tests of the changed files (never the full suite locally)
+<module>.test.diff
 ```
 
 Both must pass before marking the task done.
@@ -69,8 +69,8 @@ Both must pass before marking the task done.
 ### Before opening a PR
 
 ```bash
-# Full test suite
-<test command>
+# Tests of the changed files; the full suite is the PR's CI
+<module>.test.diff
 
 # Linter / type check (if applicable)
 <lint command>
@@ -90,7 +90,7 @@ Verify the original symptom is gone:
 <test command> <specific test>
 ```
 
-Must pass. Then run full suite for regressions.
+Must pass. Then `test.diff`; the CI covers the full suite.
 
 ---
 
@@ -98,9 +98,9 @@ Must pass. Then run full suite for regressions.
 
 - Using "should", "probably", "seems to"
 - Expressing satisfaction before running verification ("Done!", "Fixed!", "Complete!")
-- About to commit or open a PR without running the suite
+- About to commit or open a PR without running `test.diff`
 - Trusting that a previous run is still valid
-- Partial check ("tests for this file pass" ≠ "full suite passes")
+- Treating local `test.diff` as the full suite: only the PR's CI green counts for merge
 - Thinking "just this once"
 
 ---

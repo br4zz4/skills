@@ -8,7 +8,7 @@ Carry out the work the user points you to, whether it lives in a spec or in tick
 
 Prefer `/br4zz4:tdd` wherever a seam was agreed beforehand.
 
-Typecheck often, run individual test files often (for a Rails app, `bin/rails test test/models/order_test.rb` rather than the whole suite), and run the complete suite once, at the very end.
+Typecheck often, run individual test files often (for a Rails app, `bin/rails test test/models/order_test.rb` rather than the whole suite), and never run the complete suite locally: the PR's CI does (use `make <module>.test.diff` for the changed files).
 
 When the work is finished, review it with `/br4zz4:code-review`.
 

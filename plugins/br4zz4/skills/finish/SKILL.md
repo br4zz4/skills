@@ -28,13 +28,13 @@ Do not ask the user which option to use; the rule decides. Ask only when the wor
 
 ## Step 1 — Verify tests
 
-Run the full test suite (ask the **tester** to run it once when working from a spec):
+Run `test.diff` and lint locally (never the full suite locally: the PR's CI runs it, and the merge waits for green CI):
 
 ```bash
-<test command>
+<module>.test.diff
 ```
 
-If tests fail: stop. Do not integrate, do not remove anything. Fix, then restart from Step 1.
+If tests or CI fail: stop. Do not integrate, do not remove anything. Fix, then restart from Step 1.
 
 Staging is fed by the merge on `main`, so it is verified **after** integration (Step 6), not before.
 

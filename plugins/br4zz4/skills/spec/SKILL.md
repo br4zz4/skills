@@ -165,7 +165,7 @@ Exemplo de task (indentada):
 Checklist com o necessário para concluir a atividade **sem erros**. Base (obrigatória — não remova):
 
 - [ ] Todo cenário de "acceptance criteria" foi validado (automatizado ou verificado com comando exato)
-- [ ] Testes automáticos passando — suíte verde, não só a parte nova
+- [ ] Testes automáticos passando — `test.diff` e lint locais verdes e CI do PR verde (a suíte completa roda só no CI, nunca local)
 - [ ] Toda task do "how" executada
 - [ ] Documentação atualizada (ou "no doc changes" declarado)
 - [ ] Staging: merge na main feito (é o que dispara o deploy) e todas as telas criadas/editadas respondem no ping (ou `staging: none` declarado no `AGENTS.md` do repo)
