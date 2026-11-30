@@ -14,7 +14,7 @@ Principles and laws live in `br4zz4:architecture`. This skill is the Rails appli
 
 ```ruby
 # Gemfile
-gem "lucid-case", github: "br4zz4/lucid-case", tag: "v1.1.0"
+gem "lucid-case", github: "br4zz4/lucid-case", tag: "v2.0.1"
 gem "lucid-tenancy", github: "br4zz4/lucid-tenancy", tag: "v0.4.0" # multi-tenant apps only
 gem "solid_queue" # only when the project cannot take Cloud Tasks (see "Queue: Cloud Tasks by default")
 gem "solid_cache"
@@ -154,8 +154,6 @@ One use case = one class (`Lucid::Case::Command` when it writes, `Lucid::Case::Q
 class Cart::Checkout < Lucid::Case::Command
   attributes :cart, :payment_method
 
-  event_payload { |result| { order_id: result[:order].id } }
-
   act do
     stock = Cart::Checkout::ValidateStock.call(cart: cart)
     return stock if stock.failure?
@@ -177,7 +175,7 @@ Steps do one thing and never call another use case. Flow-private steps nest unde
 
 ### Anatomy of a case (lucid-case 1.x)
 
-`call!` does not exist in 1.x: the body is `act` or `step`s. A class reads top to bottom in this order: `transaction`/`accumulate`/`events` → `attributes` → `validates`/`validate` → `fail_if` → `event_payload` → body (`act` or steps) → `catch` → `finally` → `private`.
+`call!` does not exist in 1.x: the body is `act` or `step`s. A class reads top to bottom in this order: `transaction`/`accumulate`/`emits` → `attributes` → `validates`/`validate` → `fail_if` → body (`act` or steps) → `catch` → `finally` → `private`.
 
 - **`step` vs `act`:** `step` when the body has 2+ phases with a business name and each can end the case (a sub-case with a guard, persist and go on); `act` when it is one action, even with an early `return`.
 - **Validate before the body:** malformed input in `validates`; validity of a record in `validate :record_valid` (`errors.merge!(record.errors) if record.invalid?`); business conditions in `fail_if`. The body uses `save!`/`create!`/`update!`; the rare race is `catch(ActiveRecord::RecordInvalid) { |context| failure(:invalid_attributes, errors: context.error.record.errors) }`.
@@ -310,28 +308,28 @@ bin/rails g lucid:case:events   # migrations + config/initializers/lucid_case_ev
 bin/rails db:migrate
 ```
 
-```ruby
-# the fact: emitted inside the Command, recorded in the same transaction as the data
-class Cart::Checkout < Lucid::Case::Command
-  event_payload { |result| { order_id: result[:order].id } }   # ids, never the whole record
+A Command records an event only when a Subscriber wants it, and the payload is what the Subscribers ask for: the union of their `attributes`, taken from the result of the case (or the step, or the `emit`). The `input` never goes in an event and a result key nobody asks for is not stored, so there is nothing to declare in the case: it returns what the reaction needs.
 
+```ruby
+# the fact: the result of the Command, recorded in the same transaction as the data
+class Cart::Checkout < Lucid::Case::Command
   act do
     order = Order.create!(cart: cart)
-    emit(:order_placed, order_id: order.id)
+    emit(:order_placed, order_id: order.id) if order.first_purchase?   # a conditional fact from the body
     success(order: order)
   end
 end
 ```
 
-Every recording Command also produces a Case event named after its class (`cart.checkout`); `emit` is for a fact the result does not tell. `emit` in a Query or Subscriber raises. Failures are recorded after the rollback; exceptions record nothing.
+Every Command that has a Subscriber produces a Case event named after its class (`cart.checkout`) with type `:ok` or the failure type; `emit` is for a fact the result does not tell, and `emits` names a fact with an explicit payload on the class (the only way for a key that matches `filter_parameters` — password, token — to travel; `subscribe ClassName` raises `SensitivePayload` for it): `emits :order_placed, on: :success, payload: %i[order]`, or `after: :step`. `emit` in a Query or Subscriber raises. Failures are recorded after the rollback; exceptions record nothing.
 
 ```ruby
 # app/core/cases/order/on_placed.rb — the reaction: a case of kind :subscriber
 class Order::OnPlaced < Lucid::Case::Subscriber
-  subscribe :order_placed
+  subscribe Cart::Checkout
+  attributes :order                       # asked from the result; required unless `default:`
 
   act do
-    order = Order.find(event.content[:order_id])
     delivery = Mailers::OrderConfirmation.call(order: order)
     return delivery if delivery.failure?
 
@@ -340,15 +338,17 @@ class Order::OnPlaced < Lucid::Case::Subscriber
 end
 
 # a one-liner that deserves no class
-Lucid::Case.subscribe(Order::Place, as: :confirmation_mailer) do |event|
-  OrderMailer.confirmation(event.content[:order_id]).deliver_later
+Lucid::Case.subscribe(Order::Place, as: :confirmation_mailer, attributes: %i[order]) do |event|
+  OrderMailer.confirmation(event.payload[:order]).deliver_later
 end
 ```
 
+- A Subscriber's `attributes` (except `event`) are filled from `event.payload`; one the event lacks raises `MissingEventPayload` where it is recorded (the test of the emitter) and at delivery; a failing `validates` raises `InvalidEventPayload`. Records in the payload are GlobalIDs, located when the payload is first read, inside `around_delivery`, so the tenant is already restored.
 - `subscribe` takes a Command class (Case event) or a name (custom event); `on:` picks the outcome (`:success` default, `:failure`, `:any`, a failure type); `step:` follows a step of a stepped command; `ordered: true` delivers in recording order, one at a time.
 - Delivery is at-least-once and unordered by default: a subscriber is idempotent through `event.id`, or turn on `config.events.deduplication = :enabled`. Idempotency lives in the reacting case, never in a `processed_at` column of a hand-rolled table.
 - `stale_on Dashboard::Metrics, on: Enrollment::Approve` drops a Query's cache right after the commit, in process; use a subscriber only for reactions that may run later in a job.
 - Subscribers load from `config.events.load_paths`; a directory that does not exist raises `ArgumentError`.
+- Observers (`config.events.observers`) see every case with its complete `input` and `content`, in process and inside the transaction: the place for audit trails, metrics and structured logs. They need no Subscriber.
 - Multi-tenant apps capture the tenant in `config.events.context` (ids only) and restore it in `config.events.around_delivery` (`Lucid::Tenancy.with(tenant:)`, or `Lucid::Tenancy.shared` when the event was recorded outside a tenant); point `config.events.table_name` at a table every tenant sees (`public.lucid_case_events`, migrations `tenancy :shared`).
 - A reaction that must be retried raises; a subscriber that returns `failure` counts as delivered. Idempotent by `event.id` or by the state it finds.
 - The outbox is not an audit trail: it purges delivered rows after `config.events.retention`. Keep your own record when you need history.
@@ -359,9 +359,10 @@ External broadcast (a broker, a partner webhook) is a subscriber that calls a br
 class Order::PublishPlaced < Lucid::Case::Subscriber
   transaction :disabled
   subscribe :order_placed
+  attributes :order_id
 
   act do
-    Rabbit::Publish.call(name: "order.placed", payload: event.content)
+    Rabbit::Publish.call(name: "order.placed", payload: { order_id: order_id })
   end
 end
 ```
