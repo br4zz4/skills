@@ -14,8 +14,8 @@ Principles and laws live in `br4zz4:architecture`. This skill is the Rails appli
 
 ```ruby
 # Gemfile
-gem "lucid-case", github: "br4zz4/lucid-case", tag: "v0.2.0"
-gem "lucid-tenancy", github: "br4zz4/lucid-tenancy", tag: "v0.2.0" # multi-tenant apps only
+gem "lucid-case", github: "br4zz4/lucid-case", tag: "v1.1.0"
+gem "lucid-tenancy", github: "br4zz4/lucid-tenancy", tag: "v0.4.0" # multi-tenant apps only
 gem "solid_queue" # only when the project cannot take Cloud Tasks (see "Queue: Cloud Tasks by default")
 gem "solid_cache"
 # with RabbitMQ: gem "bunny" (publish) + gem "sneakers" (consume)
@@ -156,7 +156,7 @@ class Cart::Checkout < Lucid::Case::Command
 
   event_payload { |result| { order_id: result[:order].id } }
 
-  def call!
+  act do
     stock = Cart::Checkout::ValidateStock.call(cart: cart)
     return stock if stock.failure?
 
@@ -174,6 +174,17 @@ end
 A `Command` runs in a transaction by default: the order and its events (the Case event `cart.checkout` and the custom `order_placed`) commit together, and a `failure` or exception rolls both back. Use `transaction :disabled` for external I/O, independent batches, or when the case must persist its own failure.
 
 Steps do one thing and never call another use case. Flow-private steps nest under the action (`Cart::Checkout::ValidateStock`); reusable verbs live at noun level (`Payment::Charge`). Entry points never call entry points — flatten, or the second flow is a reaction → event.
+
+### Anatomy of a case (lucid-case 1.x)
+
+`call!` does not exist in 1.x: the body is `act` or `step`s. A class reads top to bottom in this order: `transaction`/`accumulate`/`events` → `attributes` → `validates`/`validate` → `fail_if` → `event_payload` → body (`act` or steps) → `catch` → `finally` → `private`.
+
+- **`step` vs `act`:** `step` when the body has 2+ phases with a business name and each can end the case (a sub-case with a guard, persist and go on); `act` when it is one action, even with an early `return`.
+- **Validate before the body:** malformed input in `validates`; validity of a record in `validate :record_valid` (`errors.merge!(record.errors) if record.invalid?`); business conditions in `fail_if`. The body uses `save!`/`create!`/`update!`; the rare race is `catch(ActiveRecord::RecordInvalid) { |context| failure(:invalid_attributes, errors: context.error.record.errors) }`.
+- **One failure contract:** validation (input or record) is `:invalid_attributes` with `errors:` an `ActiveModel::Errors`; a business condition or expected exception is `fail_if`/`fail_with(:type)` with `errors: [String]` and the message in I18n (`<case with dots>.<type>` or `lucid_case.failures.<type>`). Never `:validation_error`, `message:`/`error:` in a failure, hand-built `full_messages` arrays or `catch(StandardError)`: an unexpected exception goes up to the error tracker. A port shows text with `result.errors.messages` (always `Array<String>`; also `Lucid::Case::Result::Error.messages(result)`) and reads `result.errors[:field]` or `result[:errors]` only for field-level form errors.
+- **A sub-case that can fail** is called once, memoized, and the effect lives in the memoized method: `next invite_owner if invite_owner.failure?` then `invite_owner[:set_password_url]`.
+- **Hooks:** `after_success` only for a write that shares the transaction and is not a reaction; `after_failure` only for logs or metrics; `after_commit` only for an in-process effect that cannot wait for the relay. There is no `before_*`: that role is `validates` and `fail_if`.
+- **Where a reaction lives:** in the noun whose state it changes, `app/core/cases/<noun>/on_<fact>.rb`, class `On<Fact>`, subscribing to the Case event (or an `emit`). The emitter never references its reactions; `grep "subscribe <Case>"` lists them. Not next to the emitter (it re-couples it) and not in a `cases/events/` folder (it groups by mechanism and renames the class).
 
 ### Entities — two persistence variants
 
@@ -260,7 +271,7 @@ class Cart::ApplyCoupon < Lucid::Case::Command
 
   validates :coupon_code, presence: true
 
-  def call!
+  act do
     # ...
   end
 end
@@ -277,14 +288,14 @@ class Hotmart::PaymentStatus < Lucid::Case::Query
 
   validates :email, presence: true
 
-  def call!
+  act do
     user = fetch_user
     return failure(:user_not_found, error: "user not found") if user.nil?
 
     success(overdue: user["status"] == "BLOCKED")   # our vocabulary out
-  rescue Faraday::Error => e
-    failure(:unavailable, error: e.message)
   end
+
+  catch(Faraday::Error) { |context| failure(:unavailable, error: context.error.message) }
 end
 ```
 
@@ -304,7 +315,7 @@ bin/rails db:migrate
 class Cart::Checkout < Lucid::Case::Command
   event_payload { |result| { order_id: result[:order].id } }   # ids, never the whole record
 
-  def call!
+  act do
     order = Order.create!(cart: cart)
     emit(:order_placed, order_id: order.id)
     success(order: order)
@@ -319,7 +330,7 @@ Every recording Command also produces a Case event named after its class (`cart.
 class Order::OnPlaced < Lucid::Case::Subscriber
   subscribe :order_placed
 
-  def call!
+  act do
     order = Order.find(event.content[:order_id])
     delivery = Mailers::OrderConfirmation.call(order: order)
     return delivery if delivery.failure?
@@ -338,7 +349,8 @@ end
 - Delivery is at-least-once and unordered by default: a subscriber is idempotent through `event.id`, or turn on `config.events.deduplication = :enabled`. Idempotency lives in the reacting case, never in a `processed_at` column of a hand-rolled table.
 - `stale_on Dashboard::Metrics, on: Enrollment::Approve` drops a Query's cache right after the commit, in process; use a subscriber only for reactions that may run later in a job.
 - Subscribers load from `config.events.load_paths`; a directory that does not exist raises `ArgumentError`.
-- Multi-tenant apps capture the schema in `config.events.context` and restore it in `config.events.around_delivery`; point `config.events.table_name` at a table every tenant sees (`public.lucid_case_events`).
+- Multi-tenant apps capture the tenant in `config.events.context` (ids only) and restore it in `config.events.around_delivery` (`Lucid::Tenancy.with(tenant:)`, or `Lucid::Tenancy.shared` when the event was recorded outside a tenant); point `config.events.table_name` at a table every tenant sees (`public.lucid_case_events`, migrations `tenancy :shared`).
+- A reaction that must be retried raises; a subscriber that returns `failure` counts as delivered. Idempotent by `event.id` or by the state it finds.
 - The outbox is not an audit trail: it purges delivered rows after `config.events.retention`. Keep your own record when you need history.
 
 External broadcast (a broker, a partner webhook) is a subscriber that calls a bridge:
@@ -348,7 +360,7 @@ class Order::PublishPlaced < Lucid::Case::Subscriber
   transaction :disabled
   subscribe :order_placed
 
-  def call!
+  act do
     Rabbit::Publish.call(name: "order.placed", payload: event.content)
   end
 end
@@ -361,12 +373,12 @@ class Rabbit::Publish < Lucid::Case::Command
 
   attributes :name, :payload
 
-  def call!
+  act do
     exchange.publish({ name: name, payload: payload }.to_json, routing_key: name, persistent: true)
     success(published: name)
-  rescue Bunny::Exception => e
-    failure(:publish_failed, error: e.message)
   end
+
+  catch(Bunny::Exception) { |context| failure(:publish_failed, error: context.error.message) }
 
   private
 
@@ -387,7 +399,7 @@ class RelayPendingEventsJob < ApplicationJob
 end
 ```
 
-Test events with `include Lucid::Case::TestHelpers` (`assert_event`, `assert_no_event`, `capture_events`) and call a subscriber directly with `Order::OnPlaced.call(event: event)`. Side effects of a `Command` that must not exist for a rolled-back write (jobs, mail) go in its `after_commit`; an effect that does not belong to the response is an event, never a direct call.
+Test events with `include Lucid::Case::TestHelpers` (`assert_event`, `assert_no_event`, `capture_events`) and call a subscriber directly with `Order::OnPlaced.call(event: event)`. An effect that does not belong to the response (job, mail, broadcast) is a reaction, never a direct call and never an `after_commit` enqueue.
 
 ## Webhooks
 
@@ -409,7 +421,7 @@ end
 class Webhook::Receive < Lucid::Case::Command
   attributes :headers, :payload
 
-  def call!
+  act do
     signature = Hotmart::VerifySignature.call(headers: headers, payload: payload)
     return failure(:invalid_signature) if signature.failure?
 
@@ -419,9 +431,9 @@ class Webhook::Receive < Lucid::Case::Command
     WebhookReceipt.create!(external_id: parsed[:external_id])   # unique index: a redelivered webhook is a duplicate
     emit(parsed[:name], **parsed[:payload])
     success(received: true)
-  rescue ActiveRecord::RecordNotUnique
-    success(duplicate: true)
   end
+
+  catch(ActiveRecord::RecordNotUnique) { success(duplicate: true) }
 end
 ```
 
@@ -432,7 +444,7 @@ class Hotmart::ParseWebhook < Lucid::Case::Query
 
   attributes :payload
 
-  def call!
+  act do
     data = JSON.parse(payload)
     name = EVENTS[data["event"]]
     return failure(:unknown_event) if name.nil?

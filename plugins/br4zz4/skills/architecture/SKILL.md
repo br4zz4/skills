@@ -55,7 +55,7 @@ A use case (`Lucid::Case::Command` when it writes, `Lucid::Case::Query` when it 
 2. **Bridge call** — an addressed request to one known outside system, mid-flow
 3. **Event** — an anonymous fact recorded in the database (inside the Command's transaction); the core does not know who reacts
 
-Choosing between 2 and 3: if the use case needs the answer to continue, call a bridge; if not, record an event. Effects that must follow the commit (jobs, mail, notifications) go in the Command's `after_commit`, never in the body.
+Choosing between 2 and 3: if the use case needs the answer to continue, call a bridge; if not, record an event. Effects that must follow the commit (jobs, mail, notifications) are reactions: a subscriber to the Command's Case event, never code in the body and never an `after_commit` enqueue. `after_commit` stays only for an in-process effect that cannot wait for the relay.
 
 ```text
 # BAD — hidden chain: each step calls the next, nobody sees the flow
