@@ -19,7 +19,7 @@ version: 5.1.0
 1. **Explore context** — read existing docs, recent commits, project structure
 2. **Dialogue** — one question at a time until the problem is fully understood
 3. **Propose 2–3 approaches** — with trade-offs and your recommendation
-4. **Write spec** — save to `docs/specs/` at the repo root (always inside a category subfolder) in order: **`# what`** (story + `## out of scope` + `## acceptance criteria` em Gherkin) → **`# why`** → **`# how`** (passo a passo completo) → **`# definition of done`** (checklist), commit
+4. **Write spec** — save to `docs/specs/` at the repo root (always inside a category subfolder) in order: **`# what`** (story + `## out of scope` + `## acceptance criteria` em Gherkin) → **`# why`** → **`# how`** (passo a passo completo) → **`# definition of done`** (checklist), commit on `main` of the root checkout (never in a worktree), push, and open an issue with the spec in the body
 5. **Self-review** — scan for gaps, contradictions, ambiguity; fix inline
 6. **User approval gate** — wait for explicit approval before implementing
 7. **Worktree** — always suggest a worktree in `<projeto>/.worktrees/<nome>` (via OpenCode) before implementing; `.worktrees/` must be in `.gitignore`
@@ -237,10 +237,19 @@ O `## SEQUENCE` acima segue o padrão do `br4zz4:pr` (`#<n>` ao abrir os PRs).
 
 ### Commit the spec
 
+A spec is **never** left in a worktree or only local. Write and commit it in the repo's root checkout on `main` (never under `.worktrees/`), push it, and open an issue carrying it:
+
 ```bash
 git add <docs-base>/specs/<filename>.md
 git commit -m "docs: spec <short_description>"
+git pull --rebase && git push origin main
+gh issue create --title "spec: <title>" \
+  --body "$(printf 'Spec: %s/blob/main/docs/specs/<filename>.md\n\n' "$(gh repo view --json url --jq .url)"; cat docs/specs/<filename>.md)"
 ```
+
+- Issue body = link to the spec on `main` + the full spec content; one issue per spec (dedupe with `gh issue list --state all --search "spec: <title>"`, existing → `gh issue edit <n> --body ...`).
+- Every later edit to the spec: new commit on `main`, push, and refresh the issue body.
+- The worktree (Phase 7) is created only after the spec is on `origin/main`, so it already contains the spec.
 
 `<docs-base>` = `docs` at the repo root.
 
@@ -266,7 +275,7 @@ Fix issues inline. No need to re-review — just fix and move on.
 
 Show the user where the spec was saved, then:
 
-> "Spec commitada em `docs/specs/<filename>.md`. Revise e me diz se quer alguma mudança antes de criar o plano de implementação."
+> "Spec commitada e enviada na `main` em `docs/specs/<filename>.md` (issue #<n>). Revise e me diz se quer alguma mudança antes de criar o plano de implementação."
 
 Wait for explicit approval. If changes requested, update the spec, re-commit, run self-review again.
 
