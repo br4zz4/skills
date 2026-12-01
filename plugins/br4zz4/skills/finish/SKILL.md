@@ -128,6 +128,8 @@ Only when the work is integrated (merged, or PR pushed) **and** the worktree has
 
 For `integration: pr`, delete the local branch once the PR is merged (the builder merges it).
 
+**Merged PR = worktree gone.** The moment a PR is merged, remove its worktree and local branch (steps 1–5 above), without waiting for the rest of the stack or the end of the spec. Never reuse a worktree after its PR merged: any adjustment, fix or follow-up gets a **new** worktree and a new branch from the updated `main` (`br4zz4:worktree`). Pending uncommitted changes still block removal (step 1).
+
 After cleanup, `git status` and `.worktrees/` must have no leftovers.
 
 ---
