@@ -92,7 +92,7 @@ If working directly on `main` (no branch), just make sure everything is pushed. 
 
 ## Step 5 — Clean up
 
-Only when the work is integrated (merged, or PR pushed) **and** the worktree has no uncommitted changes.
+Only when the work is integrated (merged, or PR pushed) **and** everything of value in the worktree is committed and pushed.
 
 1. **Check the worktree**:
 
@@ -100,10 +100,10 @@ Only when the work is integrated (merged, or PR pushed) **and** the worktree has
    git -C <worktree> status --porcelain
    ```
 
-   If it prints anything: **keep the worktree**, warn the user and list the pending files. Never remove it, and never call `worktree_remove` with `force` without explicit confirmation.
+   If it prints a change of value (tracked or untracked source, docs, config) or a local commit is not pushed: commit and push it first, then continue. Ignored artifacts (build, cache, key symlink) do not block removal.
 
 2. **Move the session back to the repo root** with `session_move`.
-3. **Remove the worktree** with `worktree_remove` (without `force`). Worktrees live in `<project>/.worktrees/<name>` (see `br4zz4:worktree`).
+3. **Remove the worktree** with `worktree_remove` and `force`: always authorized (permanent, do not ask) once the work is pushed. A repo with a submodule (`.commons`) cannot be removed without `force`. Worktrees live in `<project>/.worktrees/<name>` (see `br4zz4:worktree`).
 4. **Delete the local branch** if already merged:
 
    ```bash
@@ -128,7 +128,7 @@ Only when the work is integrated (merged, or PR pushed) **and** the worktree has
 
 For `integration: pr`, delete the local branch once the PR is merged (the builder merges it).
 
-**Merged PR = worktree gone.** The moment a PR is merged, remove its worktree and local branch (steps 1–5 above), without waiting for the rest of the stack or the end of the spec. Never reuse a worktree after its PR merged: any adjustment, fix or follow-up gets a **new** worktree and a new branch from the updated `main` (`br4zz4:worktree`). Pending uncommitted changes still block removal (step 1).
+**Merged PR = worktree gone.** The moment a PR is merged, remove its worktree and local branch (steps 1–5 above), without waiting for the rest of the stack or the end of the spec. Never reuse a worktree after its PR merged: any adjustment, fix or follow-up gets a **new** worktree and a new branch from the updated `main` (`br4zz4:worktree`). Unpushed work still blocks removal (step 1).
 
 After cleanup, `git status` and `.worktrees/` must have no leftovers.
 
@@ -206,6 +206,6 @@ Wait for the exact confirmation. Then `git checkout main` and `git branch -D <br
 - Never integrate with failing tests
 - Never force-push without explicit user request
 - Never delete work without typed confirmation
-- Never remove a worktree with uncommitted changes
-- Never `worktree_remove` with `force` without explicit confirmation
+- Never remove a worktree with unpushed commits or uncommitted changes of value
+- `worktree_remove` with `force` is always authorized once the work is pushed; never ask
 - Always run `br4zz4:docs` before opening a PR

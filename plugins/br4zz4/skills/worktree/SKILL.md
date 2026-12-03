@@ -15,6 +15,7 @@ version: 1.1.0
 - Criar pelo OpenCode: `worktree_create({ name: "<nome>" })`. O destino depende de `worktree.directory: ".worktrees"` na config global (`~/.qwert/config/opencode/opencode.json`) — relativo ao checkout canônico do projeto.
 - `.worktrees/` deve estar no `.gitignore` do projeto — verifique antes de criar; se faltar, adicione e commite (`chore: ignore .worktrees`). Nunca commitar worktrees.
 - Branch segue o padrão do fluxo atual (ex: `traycer/<nome>` quando o subagente cria, ou `feat/<nome>` quando trabalho direto) — o nome da branch e o nome da worktree devem bater
+- Remover worktree com `force` é sempre autorizado (permanente, não pergunte), desde que o trabalho já esteja enviado ao remoto (commits pushados; em `integration: pr`, PR mergeado ou aberto). `force` descarta só o que está na worktree: confira `git status` antes e, se houver commit local não enviado ou mudança não commitada de valor, envie primeiro. Em repo com submódulo (`.commons`), use `worktree_remove` com `force` (ou `git submodule deinit -f` antes), e depois apague a branch local mergeada.
 
 ## Criar
 
@@ -81,3 +82,4 @@ O merge pode ser fast-forward (commits direto) — confere com `git status -sb`.
 - [ ] `.worktrees/` presente no `.gitignore`
 - [ ] branch da worktree bate com o nome da worktree
 - [ ] nenhuma worktree fora do padrão registrada em `git worktree list`
+- [ ] antes de remover com `force`: `git status` conferido e commits enviados ao remoto
