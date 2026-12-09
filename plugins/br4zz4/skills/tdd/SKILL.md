@@ -1,7 +1,7 @@
 ---
 name: tdd
 description: Test-driven development (red-green-refactor). Use when implementing any feature or bugfix test-first, before writing implementation code, when the user mentions "red-green-refactor", or asks for integration tests.
-version: 3.0.0
+version: 3.1.0
 ---
 
 # br4zz4:tdd
@@ -149,16 +149,21 @@ Every logical branch has a test:
 
 ## Who does what
 
-Tests belong to the **tester**; production code belongs to the **builder** and **intern**. Nobody else edits tests (enforced by permissions).
+Tests belong to the **tester**; production code belongs to the **builder** and the devs (**junior**, **pleno**, **senior**). Nobody else edits tests (enforced by permissions).
 
 | Phase | Owner |
 |-------|-------|
-| RED — write the failing tests from the Gherkin `## acceptance criteria`, without reading the new implementation | tester |
-| GREEN — minimal implementation | builder / intern |
-| Verify GREEN — `test.diff` + lint locally; the full suite runs in the PR's CI | tester |
-| REFACTOR — production code only; tests stay green | builder / intern |
+| RED — in its own red-first worktree, cut from the builder's stub of the seams: one test per Gherkin scenario of the PR, without reading implementation | tester |
+| Verify RED — each test fails for missing behavior against the stub, never for a load error or typo; commit on its own branch, no push | tester |
+| GREEN — minimal implementation: devs in their worktrees (first pass), then the builder after the meeting point (merge of the red-first and dev branches) | devs / builder |
+| Verify GREEN — `test.diff` + lint, inline by the builder; the full suite runs in the PR's CI | builder |
+| REFACTOR — production code only; tests stay green | devs / builder |
 
-Need a new or changed test during implementation → ask the tester; never edit it yourself.
+The red-first acceptance tests are the outer loop; vertical slicing (one test, one implementation) applies inside the first pass.
+
+A seam the tester cannot observe for a scenario → report it to the builder, who adjusts the stub and the spec's `## seams`.
+
+Need a new or changed test during implementation → ask the tester in the PR's worktree, with the reason; never edit it yourself.
 
 ## Fast loop: `run/test.diff`
 
