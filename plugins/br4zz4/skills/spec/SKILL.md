@@ -1,7 +1,7 @@
 ---
 name: spec
 description: Use when the user asks to spec, plan, or document a change — the spec includes the implementation plan (tasks) and ends with a checkable checklist.
-version: 5.1.0
+version: 5.2.0
 ---
 
 # br4zz4:spec
@@ -143,6 +143,10 @@ Notação Gherkin, pensando em cenários alternativos: erro, borda, dados invál
 
 # how 
 
+## seams
+
+Primeira seção do `# how`, obrigatória: a interface pública que os testes exercitam (comandos, funções, rotas, arquivos gerados, erros), em bloco de código, com nomes exatos. O builder escreve o stub a partir dela e o tester escreve o red-first contra o stub.
+
 Lista com o passo a passo para executar a spec — AQUI vai todo o detalhamento:
 
 - tasks na ordem de execução, cada uma com **arquivos** afetados (paths exatos), **o que entrega** (uma responsabilidade por task) e **como validar** (comando exato de teste/build)
@@ -193,8 +197,8 @@ without confirming the successor was actually implemented.
 
 ### Quebra em PRs sequenciais
 
-Toda spec é entregue em **PRs empilhados**, em fases. O objetivo é coesão: cada PR faz uma
-mudança coerente e entendível sozinha.
+Toda spec é entregue em **PRs empilhados**, em fases. **PR = a menor entrega coesa e atômica que
+sobe em produção; o tamanho é só referência.** Cada PR faz uma mudança coerente e entendível sozinha.
 
 **Regras de quebra:**
 
@@ -212,16 +216,42 @@ mudança coerente e entendível sozinha.
 4. **Branches empilhadas.** PR 1 aponta para `main`. Cada PR seguinte tem como base a branch do PR
    anterior. A ordem de merge é a ordem da sequência. Cada PR entra por **merge normal** (padrão), ou
    squash/rebase quando o ruleset do repo pedir (ver `br4zz4:pr`).
-5. **Cada PR da sequência é uma task em `# how`** com: branch, base, arquivos (paths exatos),
-   o que entrega, critério de pronto para produção e comando de validação.
+5. **Cada PR da sequência é uma task em `# how`** com: branch, base, entrega, critério de pronto
+   para produção, o plano de worktrees e comando de validação.
+6. **Execução em paralelo, merge em ordem.** Todos os PRs da pilha executam ao mesmo tempo, dentro
+   do teto de 10 worktrees ativas; PRs de baixo da pilha têm prioridade quando o teto é atingido.
+   O merge na `main` segue a ordem da sequência.
+7. **Plano de worktrees por PR.** Cada PR lista:
+   - `### Stub (builder)`: arquivos do stub dos seams e o commit; o stub do PR N+1 parte do stub do PR N;
+   - `### Worktree <nome> (tester, slot N)`: cenários do Gherkin cobertos, arquivos de teste e o que o red valida;
+   - `### Worktree <nome> (junior|pleno|senior, slot N)`: uma por dev, com arquivos fechados, **disjuntos** entre as worktrees de dev do mesmo PR, e o que entrega. `junior` = mecânico e fechado; `pleno` = padrão; `senior` = trecho crítico (algoritmo, concorrência, segurança, migração delicada).
+   - Slots de 1 a 10, **exclusivos** entre todas as worktrees ativas ao mesmo tempo (a worktree do builder de cada PR também ocupa um slot). No máximo 10 worktrees ativas; o reviewer fica fora da conta. Repo sem serviço com porta: "slot n/a".
+   - `### Ponto de encontro (builder)`: merge, green inline, docs, commit, PR.
 
 **Formato em `# how`:**
 
 ```markdown
+## seams
+<interface pública, bloco de código>
+
 ## PR 1 — <título> (branch: `feat/<x>-1`, base: `main`)
 **Entrega:** estrutura X (sem uso ainda)
-**Arquivos:** Create/Modify `<path>` … (até 10)
 **Pronto para prod:** <por que funciona sozinho>
+
+### Stub (builder)
+**Arquivos:** Create/Modify `<path>` …
+**Commit:** `<type>: <desc>`
+
+### Worktree `<x>-1-red` (tester, slot 1)
+**Cenários:** …
+**Arquivos:** `<test/path>`
+**Valida:** os testes novos falham por comportamento ausente
+
+### Worktree `<x>-1-<parte>` (pleno, slot 2)
+**Arquivos:** `<path>` …
+**Entrega:** …
+
+### Ponto de encontro (builder)
 **Valida:** `<comando exato>`
 
 ## PR 2 — <título> (branch: `feat/<x>-2`, base: `feat/<x>-1`)
@@ -263,7 +293,8 @@ After writing, read the spec with fresh eyes:
 2. **Consistency:** do any sections contradict each other?
 3. **Scope:** is this focused enough for one spec, or does it need decomposition?
 4. **Ambiguity:** can any requirement be interpreted two ways? Pick one and make it explicit.
-5. **Checklist coverage:** does the final "definition of done" item-map to every "acceptance
+5. **Seams and worktrees:** `## seams` present, every PR has stub, red-first and dev worktrees, dev files are disjoint, slots are exclusive among simultaneously active worktrees and never exceed 10.
+6. **Checklist coverage:** does the final "definition of done" item-map to every "acceptance
    criteria" (Gherkin) scenario and every "how" task? Any scenario or task without a
    DoD item is a gap.
 
@@ -310,8 +341,7 @@ The spec's final "definition of done" is the implementation contract: the builde
 it item by item, the tester writes the red tests from the Gherkin and runs the green suite
 (`br4zz4:tdd`), and each item is ticked as it is verified.
 
-Uma worktree por **pilha de PRs** (não por PR). Dentro dela, cada PR é uma branch empilhada sobre a
-anterior, implementada e aberta na ordem da sequência. Não crie branches fora desse fluxo.
+Uma worktree por **PR** (`<spec>-<pr>`), mais as worktrees de red-first e de dev do plano (`br4zz4:worktree`). Os PRs da pilha executam em paralelo, cada um na branch empilhada sobre a anterior, e são mergeados na ordem da sequência. Não crie branches fora desse fluxo.
 
 ---
 
