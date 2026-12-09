@@ -2,7 +2,7 @@
 name: worktree
 description: "Local machine only: Use when creating, moving, or removing git worktrees. Defines where worktrees live and how they must be named and ignored."
 compatibility: Requires the user's own machine with qwert and OpenCode or Claude Code CLI; not for chat or cloud sessions.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Worktree
@@ -15,6 +15,10 @@ version: 1.1.0
 - Criar pelo OpenCode: `worktree_create({ name: "<nome>" })`. O destino depende de `worktree.directory: ".worktrees"` na config global (`~/.qwert/config/opencode/opencode.json`) — relativo ao checkout canônico do projeto.
 - `.worktrees/` deve estar no `.gitignore` do projeto — verifique antes de criar; se faltar, adicione e commite (`chore: ignore .worktrees`). Nunca commitar worktrees.
 - Branch segue o padrão do fluxo atual (ex: `traycer/<nome>` quando o subagente cria, ou `feat/<nome>` quando trabalho direto) — o nome da branch e o nome da worktree devem bater
+- Execução de spec: nomes `<spec>-<pr>` (builder, branch do PR), `<spec>-<pr>-red` (tester) e `<spec>-<pr>-<parte>` (dev). Teto de 10 worktrees ativas, cada uma com slot 1..10 exclusivo; o slot só é reutilizado depois do teardown.
+- Branches de red-first e de dev são **locais**: o subagente commita nelas sem push; o builder as mergeia no ponto de encontro e as apaga. Só a branch do PR vai ao remoto.
+- Logo após criar, rode `make worktree.setup SLOT=<n>` dentro da worktree. Antes de remover, rode `make worktree.teardown` (containers e volumes da worktree; a raiz fica intacta).
+- Repo sem commons (sem `.commons`): fallback. `git submodule update --init --recursive` se houver submódulos; copie `.env` e `.ward` da raiz se existirem; se o repo tem serviço com porta, as rodadas de teste nele ficam em série.
 - Remover worktree com `force` é sempre autorizado (permanente, não pergunte), desde que o trabalho já esteja enviado ao remoto (commits pushados; em `integration: pr`, PR mergeado ou aberto). `force` descarta só o que está na worktree: confira `git status` antes e, se houver commit local não enviado ou mudança não commitada de valor, envie primeiro. Em repo com submódulo (`.commons`), use `worktree_remove` com `force` (ou `git submodule deinit -f` antes), e depois apague a branch local mergeada.
 
 ## Criar
@@ -83,3 +87,5 @@ O merge pode ser fast-forward (commits direto) — confere com `git status -sb`.
 - [ ] branch da worktree bate com o nome da worktree
 - [ ] nenhuma worktree fora do padrão registrada em `git worktree list`
 - [ ] antes de remover com `force`: `git status` conferido e commits enviados ao remoto
+- [ ] worktrees de spec com nome `<spec>-<pr>`, `<spec>-<pr>-red` ou `<spec>-<pr>-<parte>`, slot exclusivo e no máximo 10 ativas
+- [ ] `make worktree.setup SLOT=<n>` (ou fallback) rodado após criar e `make worktree.teardown` antes de remover
