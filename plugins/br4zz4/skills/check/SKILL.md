@@ -57,6 +57,7 @@ Evaluate each changed file against the loaded rules. Focus on:
 - Documentation requirements
 - Test structure (if test files are in scope)
 - Seeds and fixtures: if the diff introduces or changes models/entities, verify factories and seeds exist and are idempotent
+- **HARD RULE, seeds never run in production:** reject any `db:seed`, `db:setup`, `db:reset` or `db.seed` in `run/server`, an entrypoint, a Dockerfile, `ci/deploy/*` or a staging/production workflow, and any seed that creates users or other data production depends on (use a first-access screen, a data migration or idempotent lazy creation)
 - Docker compose: apply `br4zz4:docker` when a compose file is in scope
 
 ## 4. Report

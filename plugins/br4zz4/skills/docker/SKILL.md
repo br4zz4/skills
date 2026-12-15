@@ -72,6 +72,7 @@ modules/<m>/code/.module/
 ```
 
 - `commons build-image <módulo> <dev|release> [--tag T]... [--platform P] [--push]` é o único jeito de construir. O compose de dev, o hook `ci/checks/build.sh` (staging e produção) e o deploy usam o mesmo comando; o deploy nunca constrói.
+- **HARD RULE:** `ENTRYPOINT` e `CMD` da etapa `release` nunca chamam seed (`db:seed`, `db:setup`, `db:reset`). No boot só `db:prepare`/`db:migrate` e o servidor; dado inicial não vem de seed em staging nem produção.
 - **Etapas:** `base` (runtime) → `tools` (compiladores) → `deps` (manifestos + dependências) → `dev` (ferramentas de dev) · `source` (código) → `release` (usuário, assets, `ENV`, `CMD`).
 - **Scripts `<etapa>.<NN>.<nome>.sh`**: o número no meio faz a ordem de execução ser a ordem do `ls` (`base.10.system.sh`, `base.50.libvips.sh`). Passos de 10 no commons, `50` por convenção nos módulos. Os da stack rodam mesclados com os do módulo; o do módulo vence nome igual. Nome fora do padrão e script que falha abortam o build, e o log mostra qual script falhou.
 - **Cache:** cada etapa copia só os próprios scripts; `deps` copia só os manifestos (`Gemfile`, `Gemfile.lock`), então o `bundle install` só reexecuta quando eles mudam. Em `dev` o código **não entra na imagem**: ele vem por volume (`./modules/core/code:/source`), então editar código nunca reconstrói. O `COPY . .` existe só na etapa `source` do `release`.

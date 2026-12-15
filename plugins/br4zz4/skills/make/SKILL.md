@@ -31,6 +31,7 @@ include .project/make/*.mk
 | `conform` `git.origin.setup` `commons.update` | validação do projeto, config do GitHub, atualização do submodule |
 
 - O nome do target é o nome do arquivo em `run/` sem prefixo: `run/db.seed` vira `make core.db.seed` (não existe `core.run.seed`).
+- **HARD RULE:** seed nunca roda em staging nem produção. `make core.db.seed` é só de desenvolvimento e teste; nenhum target, `run/server`, entrypoint ou hook de deploy o chama.
 - Argumentos: `ARGS="..."`. Ambiente: `ENV=` (default por tipo de comando, vindo do `commons.ctx`). Ambiente restrito pede `CONFIRM=<projeto>` fora de TTY.
 - O ambiente vem do ward (`COMMONS_SCOPE`) e o toolchain do `mise.toml` do lado; o script roda com cwd no dir do lado e `MODULE`, `ENVIRONMENT`, `TAG`, `CI_CACHE_DIR`.
 
