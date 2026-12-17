@@ -1,7 +1,7 @@
 ---
 name: finish
 description: Use when implementation is complete and you need to integrate the work and clean up.
-version: 2.7.0
+version: 2.7.1
 ---
 
 # br4zz4:finish
@@ -150,7 +150,7 @@ Merging on `main` is what deploys to staging. After integration, ping the create
 
 ## Step 7 — Fechamento do turno
 
-Siga `Fechamento do turno` do `AGENTS.md` global (banner com `steps:` e a linha de status como última coisa). `FINISHED` só com o DoD completo, integrado, staging ok (ou `staging: none`) e toda linha 🟢 ou ⚪.
+Siga `Fechamento do turno` do `AGENTS.md` global (banner com `steps:` e a linha de status como última coisa). `FINISHED` só com o DoD completo, integrado, staging ok (ou `staging: none`) e toda linha 🟢.
 
 ---
 
