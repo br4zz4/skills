@@ -60,6 +60,22 @@ When writing or reviewing code, ask:
 
 ---
 
+## UI
+
+### Cards
+
+Never give a card a colored border on one side only (`border-l-4`, `border-t-4`, `border-l-indigo-500`, accent bar).
+
+- Wrong: `<div class="border-l-4 border-l-indigo-500">`
+- Right: `<div class="border border-line">`
+
+To show category, status or group, use in this order:
+1. The header of the column or group that already contains the card; do not repeat it on the card
+2. A small colored dot beside the label, inside the card
+3. A text chip/badge
+
+---
+
 ## Senior Mindset
 
 - **Less is more**: a solution with fewer lines is almost always better
