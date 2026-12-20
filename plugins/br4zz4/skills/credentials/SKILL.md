@@ -283,3 +283,8 @@ Flow: **bootstrap vault → `.key` files in the project → Rails decrypts `*.ym
 - Adding a new Rails project: create `bootstrap/.ward/vaults/bootstrap/<project>.ward` with its `master_key`/`production_key` before others clone it.
 - Project-runtime secrets go in the **project's** ward vault; base/bootstrap keys go in **bootstrap's** vault. Do not mix them.
 - In CI, provide keys via env (`WARD_KEY_BOOTSTRAP`, `WARD_KEY_COMMONS`, `RAILS_MASTER_KEY`), never files in the repo.
+- **User asked to set a ward secret themselves → give the complete, paste-ready command**, never just the path or a vague hint. Use the qualified scope (`<vault>:secrets.<module>.<kind>.<env>.<NAME>`) and `cd` into the project dir; leave only the value as a placeholder (never invent or print a real one). Prefer the no-echo form so the value stays out of history:
+  ```sh
+  cd /path/to/myapp && read -rs V && printf %s "$V" | ward set myapp:secrets.core.code.staging.RESEND_API_KEY -
+  ```
+  Inline form (non-sensitive values): `cd /path/to/myapp && ward set myapp:secrets.core.code.staging.NAME '<value>'`. To copy another stored secret: `ward set <scope> --from <source-scope>`.
