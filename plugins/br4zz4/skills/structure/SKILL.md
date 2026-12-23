@@ -1,12 +1,12 @@
 ---
 name: structure
 description: Use to understand oporpino project structure.
-version: 5.0.0
+version: 5.1.0
 ---
 
 # commons:structure
 
-> **TLDR**: All projects live under `oporpino/`. Each project mounts `br4zz4/commons` as the `.commons` git submodule and follows a strict layout: **`modules/<name>/code/`** holds the application and **`modules/<name>/infra/`** holds infrastructure/deploy; **`docs/`** at the repo root holds ALL documentation and **`.project/`** holds only customizations (make, scripts, docker yml). The root `Makefile` only includes the commons. Local commands go in the module's `code/run/`; project-specific tasks go in `code/tasks/`.
+> **TLDR**: All projects live under `oporpino/`. Each project mounts `br4zz4/commons` as the `.commons` git submodule and follows a strict layout: **`modules/<name>/code/`** holds the application and **`modules/<name>/infra/`** holds infrastructure/deploy (including the app's own k8s manifests; the platform repo only registers them); **`docs/`** at the repo root holds ALL documentation and **`.project/`** holds only customizations (make, scripts, docker yml). The root `Makefile` only includes the commons. Local commands go in the module's `code/run/`; project-specific tasks go in `code/tasks/`.
 
 ## Workspace layout
 
@@ -190,6 +190,16 @@ modules/<name>/infra/
 
 Ward vaults stay at the repo root (`.ward/`): they are repo-level secrets, not a
 module artifact.
+
+### Deploy manifests live in the app
+
+The app declares itself. Deployment, Service, PVC, NetworkPolicy, probes, strategy, grace period, non-secret env and init/sidecars (e.g. litestream) live in `modules/<name>/infra/k8s/` (`base/` + `overlays/<env>/`) in the app's repo, versioned with the code that motivates them.
+
+- The platform/GitOps repo (e.g. `platform`) already provides what the app needs to be received: Flux, cluster Postgres, registry, tunnel, runners, namespaces.
+- The only app item that lives there is the registration: one `GitRepository` + `Kustomization` per app/environment, with `path` pointing to `modules/<name>/infra/k8s/overlays/<env>` in the app's repo. Never a list or copy of the app's manifests inside the platform.
+- The image digest pin (ImagePolicy/ImageUpdateAutomation) may stay in the platform as a small image patch.
+- Before changing rollout, strategy, probe or grace period: find where the manifest lives. If it is in the platform, the root fix is moving it to the app, not editing it in the platform.
+- Rollout with downtime: check `strategy` and volume. `Recreate` with an RWO PVC + SQLite/Litestream is intentional (single writer); `RollingUpdate` is safe only after migrating to Postgres.
 
 ## `run/` — local commands
 

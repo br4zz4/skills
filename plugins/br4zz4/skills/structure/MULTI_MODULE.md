@@ -69,6 +69,7 @@ module `core`.
 - `build-args` lives inside the module's `infra/` — CI reads it from the module path.
 - `k8s/` and `terraform/` also live inside the module's `infra/`.
 - The project root has **no** `infra/` and **no** `.infra/`.
+- App deploy manifests stay in the module's `infra/k8s/`, never in the platform repo: see "Deploy manifests live in the app" in `SKILL.md`.
 
 **Root `Makefile` delegation pattern:**
 ```makefile
