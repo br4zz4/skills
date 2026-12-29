@@ -1,7 +1,7 @@
 ---
 name: design
 description: Apply to anything that produces or reviews interface - wireframe, mockup, prototype, high fidelity, screen or layout change. Wireframe is faithful in size and position; high fidelity is pixel perfect.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # br4zz4:design
@@ -87,6 +87,17 @@ These apply to what the change adds or alters, in wireframe and high fidelity, a
 **Truth**
 - Names, roles, texts and rules come from the product and its code. Do not invent them; if the person asks for something the product does not do today, say so.
 - A correction from the person applies to every similar place, not only to the one they pointed at.
+
+## Design system
+
+When creating or extending one, pick components from [components.md](components.md). The product's existing design system comes first.
+
+1. **Existing screens:** inventory the components and values already in use and keep their names. **From scratch:** first ask what the product is, who uses it, on which devices, the brand colour and font, and light or dark.
+2. Suggest a subset for what the screens need and let the person drop any of it or add others. Record what was chosen and what was left out. Do not build or bring back a left out one without asking.
+3. Define the foundations before the components: colour, type, spacing, radius, border, shadow, icons, motion. Store them as [design tokens](https://www.designtokens.org/tr/2025.10/).
+4. For each chosen component record variants, sizes, states (hover, focus, disabled, loading, error, empty, as they apply), narrow screen behaviour, and when to use it.
+
+References: [The Component Gallery](https://component.gallery/components/) compares each component across design systems; [GOV.UK Design System](https://design-system.service.gov.uk/) shows how to separate styles, components and patterns, with usage guidance; [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) defines keyboard and screen reader behaviour.
 
 ## Check before showing
 
