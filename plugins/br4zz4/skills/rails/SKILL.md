@@ -1,7 +1,7 @@
 ---
 name: rails
 description: Use when writing or reviewing Rails code. Applies Arrow Architecture (ports, core, bridges, platform) to Rails.
-version: 1.12.1
+version: 1.13.0
 ---
 
 # commons:rails
@@ -57,6 +57,53 @@ Lucid::Case.configure do |config|
   config.cache_scope = -> { Current.organization&.id }
 end
 ```
+
+## Fixed values and configuration
+
+`br4zz4:patterns` § Fixed values says where each value goes. In Rails:
+
+### Symbols and enums
+
+- Internal names are symbols, not strings: `status: :pending`, not `"pending"`.
+- A symbol needs no constant of its own: `PENDING = :pending` only repeats the name.
+- The list of valid values is declared once, as an `enum` in the model or a frozen constant:
+
+```ruby
+enum :status, { pending: "pending", done: "done" }, validate: true
+
+CHANNELS = %i[email sms push].freeze
+```
+
+- A symbol does not catch typos: `:pendign` compares as `false` without an error. An enum attribute also reads back as a string, so `status == :pending` is always `false`. Ask with `pending?`.
+- Strings live at the edge (JSON, params, database, external APIs). Convert on the way in by looking up the list, never `to_sym` on outside input: `CHANNELS.find { |channel| channel.name == params[:channel] }`.
+
+### Ruby wires, YAML and ENV vary
+
+`config/application.rb`, `config/environments/*.rb` and initializers only assemble the configuration. What varies lives in YAML or in ENV.
+
+```yaml
+# config/checkout.yml
+shared:
+  retry_limit: 3
+  gateway_url: <%= ENV.fetch("PAYMENT_GATEWAY_URL") %>
+
+production:
+  retry_limit: 5
+```
+
+```ruby
+# config/application.rb
+config.x.checkout = config_for(:checkout)
+
+# anywhere in the app
+Rails.configuration.x.checkout.retry_limit
+```
+
+- `config_for` merges `shared` with the current environment's section.
+- ENV is for what the deploy injects. It never has a default in code (see "Environment variables — never default").
+- Secrets never go in YAML: they belong in Rails credentials or ward (`br4zz4:credentials`).
+- Large fixed text, such as AI instructions, goes in its own YAML file per subject (`config/prompts/<subject>.yml`, read with `config_for("prompts/<subject>")`), not in a constant or a database row.
+- Screen text goes in `config/locales`.
 
 ## Folder layout
 
@@ -195,8 +242,10 @@ Steps do one thing and never call another use case. Flow-private steps nest unde
 class Cart < ActiveRecord::Base
   has_many :items, class_name: "CartItem"
 
+  enum :status, { open: "open", paid: "paid" }, validate: true
+
   def checkout_ready?
-    items.any? && status == "open"
+    items.any? && open?
   end
 
   def total
@@ -212,6 +261,7 @@ end
 class CartRecord < ActiveRecord::Base
   self.table_name = "carts"
   has_many :item_records, class_name: "CartItemRecord"
+  enum :status, { open: "open", paid: "paid" }, validate: true
 end
 ```
 
@@ -235,7 +285,7 @@ class Cart
   end
 
   def checkout_ready?
-    @record.item_records.any? && @record.status == "open"
+    @record.item_records.any? && @record.open?
   end
 
   def total
@@ -243,7 +293,7 @@ class Cart
   end
 
   def mark_as_paid!
-    @record.update!(status: "paid")
+    @record.paid!
   end
 end
 ```
@@ -705,6 +755,7 @@ The pipeline forbids the Autofix to edit `run/`, `ci/` and `e2e/`, so the hooks 
 - Would a PM understand the file tree?
 - Does every test show in its arrange what the result depends on, with no hidden `setup` data or random fixtures?
 - Does `run/test` use `BASE_SHA`, and do `run/regression` and `run/e2e` exist, with the e2e tests in `e2e/` and no database access?
+- Any internal name as a string where a symbol or enum fits, or a value that varies written in a `.rb` config file instead of YAML or ENV?
 - Any business `if` in a controller?
 - Any core file mentioning HTTP, params, or vendor names?
 - Any use case crossing nouns without being the entry point?
