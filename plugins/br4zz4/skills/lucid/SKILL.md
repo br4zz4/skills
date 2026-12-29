@@ -1,6 +1,6 @@
 ---
 name: lucid
-description: "Use when choosing, installing or starting with a lucid library (lucid-case, lucid-tenancy, lucid-backoffice, lucid-messenger): use cases, multi-tenancy by schema, backoffice or admin panel, outbox events, or when asked where the lucid docs and repos are."
+description: "Use before writing a new business action (use case, service object), adding multi-tenancy, building a backoffice or admin panel, or publishing domain events in a Ruby on Rails app, and when choosing, installing or finding the docs of a lucid library (lucid-case, lucid-tenancy, lucid-backoffice, lucid-messenger)."
 ---
 
 # Lucid libraries
@@ -16,7 +16,26 @@ description: "Use when choosing, installing or starting with a lucid library (lu
 | Operation panel: masked data browsing, audit trail, corrective actions | `lucid-backoffice` | https://github.com/br4zz4/lucid-backoffice | released |
 | Self-hosted gateway for outbound messages (a service, not a gem) | `lucid-messenger` | https://github.com/br4zz4/lucid-messenger | spec only, no code: do not depend on it |
 
-Do not hand-roll what one of these covers, and do not swap in another gem for it in a project that already uses them.
+
+## Hard rules
+
+Check the project before writing code: `grep -n lucid Gemfile`, its `AGENTS.md`, `ARCHITECTURE.md` and ADRs, and whether it already solves the need. The first rule that matches wins.
+
+1. **The project's docs decide otherwise** (another library, or a decision against a lucid one): follow the project.
+2. **The gem is in the `Gemfile`:** MUST use it for new code of its kind. NEVER hand-roll the same thing or add another gem for it.
+3. **The project already solves it another way** (its own service objects, tenant column or admin panel): new code MUST follow the project's way. NEVER add the gem. Say once in your answer which library would cover it, and adopt it only after the user says yes.
+4. **Nothing solves it yet** and the case below applies: MUST use the library. Name it in your answer before adding it to the `Gemfile`.
+
+NEVER migrate existing code to a lucid library unless the user asks for that migration.
+
+| Library | Applies when | Does not apply when |
+|---|---|---|
+| `lucid-case` | a new business action someone performs (writes data or calls outside), a reusable business read, or an event that must not be lost | model methods about the record itself, plain CRUD with no business rule, view helpers and presenters |
+| `lucid-tenancy` | a multi-tenant app on PostgreSQL that isolates each customer's data | single-tenant app; grouping records inside one account (ask if unsure); PgBouncer in `transaction` pool mode |
+| `lucid-backoffice` | operators need to browse or fix the app's data, on PostgreSQL | screens for end users; operators must not see customer records at all |
+| `lucid-messenger` | never: there is no code yet | always |
+
+If a library does not apply, or the app is not on Ruby on Rails, do not add it.
 
 ## Language and requirements
 
