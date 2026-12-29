@@ -1,7 +1,7 @@
 ---
 name: patterns
 description: Apply when writing or reviewing any code. Clean code principles only; the project's architecture lives in ARCHITECTURE.md (br4zz4:architecture).
-version: 2.0.1
+version: 2.1.0
 ---
 
 # br4zz4:patterns
@@ -35,6 +35,24 @@ version: 2.0.1
 
 ---
 
+## Fixed values
+
+A value written in the middle of the logic has no name and no owner. Give each kind its place:
+
+| What it is | Where it goes |
+|------------|---------------|
+| Number with a meaning (limit, deadline, attempts) | Named constant with its unit: `RETRY_LIMIT`, `TIMEOUT_SECONDS` |
+| Regex | Constant named after what it recognizes |
+| Status, type or key used in more than one place | The language's closed type (enum, symbol, union) or one constant, declared once |
+| Large fixed text, such as AI instructions | YAML, one file per subject |
+| Screen text | Translation files (i18n) |
+| Value that changes per environment | Configuration or environment variable |
+| Value someone edits while the system is running | Database |
+
+Keep in the code the obvious values (`0`, `1`, an empty list) and a value used once that the surrounding name already explains. Without this exception everything turns into a constant.
+
+---
+
 ## How to Apply
 
 When writing or reviewing code, ask:
@@ -57,6 +75,7 @@ When writing or reviewing code, ask:
 | Copy-pasted logic | Extract to a shared function |
 | Unnecessary abstractions | Inline when used only once |
 | Deep parameter drilling | Group into a struct or pass context |
+| Magic number, loose regex or repeated string | Put it where [Fixed values](#fixed-values) says |
 
 ---
 
