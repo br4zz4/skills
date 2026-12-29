@@ -62,6 +62,32 @@ A new screen starts from the frame and components of the closest existing one. N
 - What takes the full width or height in the app takes it in the deliverable.
 - Change only what was asked. The rest stays as measured.
 
+## Consistency and UX
+
+These apply to what the change adds or alters, in wireframe and high fidelity, at every width. Follow the product's own patterns and design system first; these fill what it leaves open.
+
+**Layout**
+- Use the width the screen has. No narrow column beside empty space: give the room to the content, a second column or a side panel.
+- Short blocks with no order between them may sit side by side, one column on narrow screens. Rows with controls that are read and compared go one below the other.
+- Sibling items share alignment, width, height and internal positions. Indent only for a real parent and child.
+- Group related items under the name of the stage or subject they belong to.
+
+**Controls and actions**
+- Every field, slider and toggle shows the name of what it sets, and its current value.
+- Show only the options that apply to the item, with help text and placeholders about that item.
+- The same action opens the same component everywhere in the product.
+- An action the person must take is a visible control with a text label, placed with the item it acts on. Hover is never the only way: click, touch and keyboard focus reach the same content.
+- Targets are at least 24x24px (44px on touch), and focus is visible.
+
+**Detail and disclosure**
+- Long or secondary content starts collapsed, with its title and a one-line description still visible.
+- A side panel that explains the current item: on wide screens it follows hover (after a short delay) and focus, stays until another item takes it, does not change while the person is typing in it, can be dismissed, and is visible without scrolling.
+- On narrow screens the same detail opens inside the item, the button label says whether it shows or hides, and the title is not repeated.
+
+**Truth**
+- Names, roles, texts and rules come from the product and its code. Do not invent them; if the person asks for something the product does not do today, say so.
+- A correction from the person applies to every similar place, not only to the one they pointed at.
+
 ## Check before showing
 
 Run the check on every wireframe before anyone sees it, with one `--click` per screen or state it can reach:
@@ -77,6 +103,7 @@ It runs at 1280px and 390px and fails on horizontal scroll, cut controls, a cont
 Compare deliverable and reference at each width, side by side or overlaid.
 
 - Against a wireframe: structure, order, size, position and edges. Style is not a finding.
+- In both: every rule of "Consistency and UX".
 - Against high fidelity: everything. Any difference is a finding.
 - Each finding names the element, the width, the expected value, the found value and the source.
 - If you could not measure something, say so. Never report it as matching.
