@@ -1,7 +1,7 @@
 ---
 name: finish
 description: Use when implementation is complete and you need to integrate the work and clean up.
-version: 2.8.0
+version: 2.8.1
 ---
 
 # br4zz4:finish
@@ -28,7 +28,7 @@ Do not ask the user which option to use; the rule decides. Ask only when the wor
 
 ## Step 1 — Verify tests
 
-Run `test.diff` and lint locally (never the full suite locally: the PR's CI runs it, and the merge waits for green CI):
+Run `test.diff` and lint locally (the merge waits for green CI; a large or risky change also needs the full suite, on demand, because the PR's test job has a 60-second ceiling):
 
 ```bash
 <module>.test.diff

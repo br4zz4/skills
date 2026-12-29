@@ -1,7 +1,7 @@
 ---
 name: verify
 description: Use when about to claim work is complete, fixed, or passing — before committing or creating PRs.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # commons:verify
@@ -60,7 +60,7 @@ Skip any step = making a claim without evidence
 # Run the test file for the task
 <test command> <path>
 
-# Tests of the changed files (never the full suite locally)
+# Tests of the changed files (not the full suite)
 <module>.test.diff
 ```
 
@@ -69,7 +69,7 @@ Both must pass before marking the task done.
 ### Before opening a PR
 
 ```bash
-# Tests of the changed files; the full suite is the PR's CI
+# Tests of the changed files; the PR's CI runs unit and, at most, integration tests, under 60 s
 <module>.test.diff
 
 # Linter / type check (if applicable)
@@ -90,7 +90,7 @@ Verify the original symptom is gone:
 <test command> <specific test>
 ```
 
-Must pass. Then `test.diff`; the CI covers the full suite.
+Must pass. Then `test.diff`.
 
 ---
 
@@ -100,7 +100,7 @@ Must pass. Then `test.diff`; the CI covers the full suite.
 - Expressing satisfaction before running verification ("Done!", "Fixed!", "Complete!")
 - About to commit or open a PR without running `test.diff`
 - Trusting that a previous run is still valid
-- Treating local `test.diff` as the full suite: only the PR's CI green counts for merge
+- Treating `test.diff` or a green PR as the full suite: the PR's test job has a 60-second ceiling and its log says what was left out. Only the PR's CI green counts for merge; a large or risky change also needs the full suite, on demand
 - Thinking "just this once"
 
 ---
