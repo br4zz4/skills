@@ -81,7 +81,7 @@ These apply to what the change adds or alters, in wireframe and high fidelity, a
 
 **Detail and disclosure**
 - Long or secondary content starts collapsed, with its title and a one-line description still visible.
-- A side panel that explains the current item: on wide screens it follows hover (after a short delay) and focus, stays until another item takes it, does not change while the person is typing in it, can be dismissed, and is visible without scrolling.
+- A side panel that explains the current item: on wide screens it follows hover (after a short delay) and focus, stays until another item takes it, does not change while the person is typing in it, and is visible without scrolling.
 - On narrow screens the same detail opens inside the item, the button label says whether it shows or hides, and the title is not repeated.
 
 **Truth**
