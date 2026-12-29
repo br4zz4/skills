@@ -63,7 +63,7 @@
     },
     {
       "title": "Agent workflow",
-      "description": "For machines managed with qwert: the agent team and git worktrees.",
+      "description": "Work with a team of agents: roles, delegation, model tiers and git worktrees.",
       "skills": [
         "team",
         "worktree"

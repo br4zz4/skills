@@ -1,8 +1,7 @@
 ---
 name: team
-description: "Requires qwert: Use to know the agent team roster, delegation matrix, model tiers and spec execution flow. Load before delegating or deciding whether to do a task yourself."
-compatibility: Requires a machine managed with qwert and the OpenCode or Claude Code CLI; not for chat or cloud sessions.
-version: 5.1.0
+description: "Use to know the agent team roster, delegation matrix, model tiers and spec execution flow. Load before delegating or deciding whether to do a task yourself."
+version: 5.2.0
 ---
 
 # br4zz4:team
@@ -16,6 +15,8 @@ Um subagente nasce com contexto frio: relê o código, devolve só um resumo. Cu
 Delegue SÓ quando: (1) contexto isolado real, (2) paralelização real (worktrees próprias, arquivos disjuntos), (3) especialização (teste, revisão, busca).
 
 ## Roster
+
+Papéis de referência: os nomes e modelos vêm da config de agentes do seu harness; adapte-os aos seus.
 
 | Agente | Modo | Modelo | Papel | Edita |
 |--------|------|--------|-------|-------|
@@ -40,7 +41,7 @@ Delegue SÓ quando: (1) contexto isolado real, (2) paralelização real (worktre
 | T1 | sonnet#medium | código, testes, multi-step, UI, imagens |
 | T2 | opus#high | spec, bug sem causa após 2 tentativas, segurança, revisão |
 
-Escala um tier UMA vez se errar. `max` só a pedido. Cota Claude esgotada: opencode-go (T0 deepseek-v4.1-flash, T1 deepseek-v4-pro).
+Escala um tier UMA vez se errar. `max` só a pedido. Cota do provedor esgotada: use o provedor alternativo configurado, mantendo o tier.
 
 ## Algoritmo de decisão
 
@@ -50,7 +51,7 @@ Escala um tier UMA vez se errar. `max` só a pedido. Cota Claude esgotada: openc
 
 ## Fluxo de execução de spec
 
-Detalhado no prompt do **builder**. Ordem: goal e todos → worktree de cada PR e **stub** dos **seams** (em ordem de pilha) → worktrees de **red-first** e de dev de todos os PRs, dentro do teto → despacho em paralelo do tester e dos devs (**primeira passada**) → **ponto de encontro** por PR (merge das branches, green inline com `test.diff` + lint, teardown e remoção das sub-worktrees) → push e PR, CI em paralelo com o reviewer → merge na main assim que o CI está verde e sem bloqueante, na ordem da pilha → DoD → finalização (`br4zz4:finish`) → staging (alimentado pelo merge na main; ping nas telas criadas/editadas). Antes do green: análise de impacto e correção em lote; `test.diff` só depois. Green que não sai após 2 tentativas do builder → senior com o escopo exato. Bug sem causa após 2 tentativas → recomendar `/model claude-agent/opus`. Sem spec ou trivial → sem reviewer.
+Detalhado no prompt do **builder**. Ordem: goal e todos → worktree de cada PR e **stub** dos **seams** (em ordem de pilha) → worktrees de **red-first** e de dev de todos os PRs, dentro do teto → despacho em paralelo do tester e dos devs (**primeira passada**) → **ponto de encontro** por PR (merge das branches, green inline com `test.diff` + lint, teardown e remoção das sub-worktrees) → push e PR, CI em paralelo com o reviewer → merge na main assim que o CI está verde e sem bloqueante, na ordem da pilha → DoD → finalização (`br4zz4:finish`) → staging (alimentado pelo merge na main; ping nas telas criadas/editadas). Antes do green: análise de impacto e correção em lote; `test.diff` só depois. Green que não sai após 2 tentativas do builder → senior com o escopo exato. Bug sem causa após 2 tentativas → recomendar trocar para um modelo T2. Sem spec ou trivial → sem reviewer.
 
 Termos (glossário em `docs/CONTEXT.md` do repo):
 
