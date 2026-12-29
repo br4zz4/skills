@@ -86,3 +86,11 @@ Termos (glossário em `docs/CONTEXT.md` do repo):
 | reviewer | `br4zz4:check`, `br4zz4:cross-platform` |
 | spec | `br4zz4:spec`, `br4zz4:grilling`, `domain-modeling` |
 | intern, quick | `br4zz4:commit` |
+
+## Cards do projeto
+
+Quando o usuário falar em "cards abertos" (ou tarefas de um quadro), leia a seção do `AGENTS.md` do repo que diz onde ficam os cards e como consultá-los (só leitura) e consulte direto, sem perguntar ao usuário.
+
+- Sem essa seção no repo, procure a fonte (issues, quadro, banco declarado) antes de perguntar, e registre a descoberta no `AGENTS.md` do repo.
+- Antes de implementar um card, confira se ele já tem PR aberto (`gh pr list`): não refaça trabalho que já tem PR.
+- PR em draft ou card em andamento é trabalho não terminado. Nunca mergeie PR de card sem revisão (reviewer) e sem checar o estado do card.

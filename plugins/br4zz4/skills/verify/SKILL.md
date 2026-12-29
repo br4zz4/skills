@@ -10,6 +10,8 @@ version: 1.1.0
 
 In projects with the commons, run every test, lint and audit command through `make <module>.<target>` (for example `make core.test ARGS="spec/x_spec.rb"`) or, when there is no target, `docker compose --profile tools run --rm <service> <command>`; never on the host. See `br4zz4:make`.
 
+Prefer the make targets that wrap `run/*` (`make <module>.test.diff`, `make <module>.lint`). In a repo without make targets but with a `run/` directory, call `run/test.diff` and `run/lint` directly; without `run/`, use the project's own test command. Locally always `test.diff` plus lint, never the whole suite.
+
 ---
 
 ## The Iron Law
