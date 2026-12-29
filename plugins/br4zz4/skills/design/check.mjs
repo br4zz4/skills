@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Checks a wireframe HTML file against the br4zz4:design contract.
+// Controls inside the change must respond to a click; controls outside it must stay static.
 // usage: node check.mjs <file.html> [--click <css selector>]... [--shots <dir>]
 // Each --click adds a state: the screen after clicking that selector. Exit 1 on any finding.
 import { execSync } from "node:child_process";
@@ -137,6 +138,33 @@ function audit() {
   return [...new Set(out)];
 }
 
+// Marks each visible control with data-probe and says whether it sits inside the change.
+function controls() {
+  const found = [];
+  document.querySelectorAll("button, a[href], [role=button], [role=tab], summary, select, input[type=radio], input[type=checkbox]").forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    if (el.closest('[data-check="ignore"]') || el.disabled || r.width < 2 || r.height < 2) return;
+    // Clicking what is already selected changes nothing, and that is right.
+    if (el.matches('[aria-pressed="true"], [aria-selected="true"], [aria-current], input[type=radio]:checked, select')) return;
+    el.setAttribute("data-probe", i);
+    const text = (el.textContent || el.getAttribute("aria-label") || el.value || "").trim().replace(/\s+/g, " ").slice(0, 30);
+    found.push({ probe: i, changed: !!el.closest("[data-change], .wf-change"), name: `<${el.tagName.toLowerCase()}> "${text}"` });
+  });
+  return found;
+}
+
+// True when clicking the control changes what is on the screen.
+async function responds(page, probe) {
+  const state = () => page.evaluate(() => {
+    const fields = [...document.querySelectorAll("input, select, textarea, details")].map((f) => `${f.checked}|${f.value}|${f.open}`);
+    return [location.href, scrollX, scrollY, document.body.innerHTML.replace(/ data-probe="\d+"/g, ""), ...fields].join("\n");
+  });
+  const before = await state();
+  await page.locator(`[data-probe="${probe}"]`).dispatchEvent("click");
+  await page.waitForTimeout(50);
+  return before !== (await state());
+}
+
 const url = pathToFileURL(resolve(file)).href;
 const browser = await chromium.launch();
 let total = 0;
@@ -154,6 +182,16 @@ for (const width of [1280, 390]) {
       if (click) await page.locator(click).first().dispatchEvent("click");
       findings = await page.evaluate(audit);
       if (shots) await page.screenshot({ path: join(shots, `${width}-${i}.png`) });
+      for (const control of await page.evaluate(controls)) {
+        // Each control is tried on a fresh copy of the screen.
+        await page.goto(url);
+        if (click) await page.locator(click).first().dispatchEvent("click");
+        await page.evaluate(controls);
+        if (!(await page.locator(`[data-probe="${control.probe}"]`).count())) continue;
+        const moved = await responds(page, control.probe);
+        if (control.changed && !moved) findings.push(`control inside the change does nothing, make it navigable: ${control.name}`);
+        if (!control.changed && moved) findings.push(`control outside the change is navigable, keep it static: ${control.name}`);
+      }
     }
     for (const f of findings.slice(0, 40)) console.log(`${label}: ${f}`);
     if (findings.length > 40) console.log(`${label}: ${findings.length - 40} more`);

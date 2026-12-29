@@ -31,6 +31,10 @@ Every design deliverable follows one of two contracts. Name which one before dra
 
 Set `style="--wf-accent:#hex"` on `<html>` when the product has a primary colour that is not black, grey or red. Draw icons as inline SVG with `currentColor`.
 
+## Navigable where it changes
+
+The deliverable is a clickable prototype of everything being altered. Every control inside the changed blocks responds to a click and leads to its next screen or state. What is grey is static context: it does nothing. A harness that jumps between screens goes in an element with `data-check="ignore"`.
+
 ## Wireframe: greys show the layers
 
 - Use several greys, one per layer: page, container (column, panel, modal), surface (card, item), control (button, field). A flat grey with outlines only is not enough.
@@ -66,7 +70,7 @@ Run the check on every wireframe before anyone sees it, with one `--click` per s
 node <this skill's folder>/check.mjs wireframe.html --click '<selector>' --shots shots/
 ```
 
-It runs at 1280px and 390px and fails on horizontal scroll, cut controls, a control with no visible shape, content off centre in a control, text characters used as icons, colour outside the change, grey or white inside it, layers with the same tone and dark mode. Fix every finding and run it again until it says `ok`. Then open the screenshots and look at them: the check does not know if the screen matches the real one. Do not ask the person to find what the check finds. If it cannot run, verify each item by hand and say so.
+It runs at 1280px and 390px and fails on horizontal scroll, cut controls, a control with no visible shape, content off centre in a control, text characters used as icons, a control inside the change that does nothing, a grey control that navigates, colour outside the change, grey or white inside it, layers with the same tone and dark mode. Fix every finding and run it again until it says `ok`. Then open the screenshots and look at them: the check does not know if the screen matches the real one. Do not ask the person to find what the check finds. If it cannot run, verify each item by hand and say so.
 
 ## Review
 
