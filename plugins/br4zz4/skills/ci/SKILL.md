@@ -1,84 +1,42 @@
 ---
 name: ci
 description: Use when creating or reviewing GitHub Actions files.
-version: 3.8.0
+version: 3.9.0
 ---
 
 # br4zz4:ci
 
-## Pipeline padrão — `br4zz4/pipelines@v5`
+## Pipeline padrão — `br4zz4/pipelines@v6`
+
+- O que cada job e cada action faz: [JOBS.md](JOBS.md).
+- Como preencher os hooks e o `setup`: [HOOKS.md](HOOKS.md).
 
 Nenhum projeto escreve workflows à mão. O `conform` gera e verifica os arquivos:
 
 ```
 .github/workflows/
-├── pr.yml      # pull_request → conform → detect → por módulo/lado: check/* → check/pr (gate)
-├── main.yml    # push main → conform → detect → split (tag build/<release>)
-├── build.yml   # tag build/* → reuse → checks → image → release
-├── deploy.yml  # push tag (ambiente padrão) ou dispatch em tag (staging|production)
+├── pr.yml      # pull_request → prepare → por módulo: lint·audit·test·plan → check
+├── main.yml    # push main → split (tag build/<release>) → warm
+├── build.yml   # tag build/* → prepare → checks sem prova → image (release tag)
+├── deploy.yml  # push tag (ambiente padrão) ou dispatch em tag → prepare → ship → record
 └── promote.yml # só com a chave `promote` no modules.json
 ```
 
-São **gerados** por `python3 conform.py --root <projeto> --mode write` (com o `conform.py`/`render.py` da versão em uso) e nunca editados à mão. Qualquer divergência falha o `conform` no início do run.
+São **gerados** por `python3 conform.py --root <projeto> --mode write --ref v6` (com o `conform.py`/`render.py` da versão em uso) e nunca editados à mão. Qualquer divergência falha o `conform` no início do run.
 
-`v4` e `v5-beta` estão congeladas; a `main` do pipelines é a linha v5. O formato dos workflows gerados não muda dentro da `v5`.
+`v5` e anteriores estão congeladas; a `main` do pipelines é a linha v6. A migração da v5 está em `docs/contract.md` do pipelines.
 
-### Estrutura de módulo
+### Hooks
 
-```
-.github/modules.json               declaração de módulos e serviços
-modules/<m>/code/
-  mise.toml                        toolchain (Ruby, Node…)
-  ci/checks/lint.sh · audit.sh · test.sh · build.sh
-modules/<m>/infra/
-  mise.toml                        toolchain (Terraform…)
-  ci/checks/validate.sh · plan.sh
-  ci/deploy/apply.sh · deployment.sh · verify.sh
-  ci/deploy/migrate.sh · rollout.sh · notify.sh   (opcionais)
-.github/actions/setup/action.yml   único ponto de extensão do projeto
-```
+Vocabulário fechado, um script por passo, em `modules/<m>/{code,infra}/`. Todo hook é obrigatório, exceto `migrate`, `rollout` e `notify`. **Não existe hook `rollback`** (o `conform` rejeita `rollback.sh`) e **não há rollback automático**: um deploy que falha fica como está e o resumo do run mostra o comando para disparar a última release verde. Deploy de release mais antiga roda sem `apply` e o banco não é revertido.
 
-### Vocabulário fechado de hooks
+A lista, os arquivos, as variáveis e exemplos estão em [HOOKS.md](HOOKS.md).
 
-| Contexto | Steps | Fase |
-|---|---|---|
-| `run/` (ou `ci/checks/`) | `lint`, `audit`, `test` | PR e main |
-| `ci/checks/` | `validate`, `plan` | PR e main |
-| `ci/checks/` | `build` | main (build da imagem) |
-| `ci/deploy/` | `apply`, `deployment`, `verify` | deploy |
-| `ci/deploy/` | `migrate`, `rollout`, `notify` (opcionais) | deploy |
-
-`lint`, `audit` e `test` são `run/<passo>` (a mesma implementação roda local no container, pelo `make`, e no CI, direto no runner); o `ci/checks/<passo>.sh` continua aceito. `build`, `validate` e `plan` seguem só em `ci/checks/`. O `conform` aceita um ou outro.
-
-Cada hook é **obrigatório**, exceto `migrate`, `rollout` e `notify`: sem o script, o job printa `skipping` e passa. Um hook obrigatório sem nada a fazer printa por quê e sai 0. Um script fora do vocabulário é rejeitado pelo `conform`. **Não existe hook `rollback`** (o `conform` rejeita `rollback.sh`): deploy que falha dispara um deploy da última release verde.
-
-Semântica do deploy: `preflight` → `apply` → `deployment` ∥ `migrate` → `rollout` → `verify` → `record` → `notify`.
-
-- `deployment`: aponta o ambiente para `TAG`; como é do hook (mover tag OCI, revisão nova, update de serviço). Num rollback `TAG` é a release verde anterior. Roda antes do `verify`.
-- `rollout`: move o tráfego só depois de `deployment` e `migrate`; quem fornece `rollout` não move tráfego no `deployment`.
-- `notify`: roda sempre, nunca reverte deploy; recebe `DEPLOY_RESULT`, `TAG`, `ENVIRONMENT`, `RUN_URL`, `RELEASE_URL`.
-
-Em app com GitOps, o `ci/deploy/apply.sh` não deve dizer que "o Flux do platform é dono da infra do app": o manifest do app é do app (`infra/k8s/`) e o Flux só o consome por `GitRepository` + `Kustomization`.
-
-O hook roda com o diretório do lado (`code/` ou `infra/`) como pwd e recebe `MODULE`, `ENVIRONMENT`, `TAG`, `PREVIOUS_TAG`, `CI_CACHE_DIR`, `TEST_WORKERS` e o que o `setup` do projeto exportou.
-
-O hook é a implementação: o `make <módulo>.<step>` do `br4zz4/commons` roda o mesmo script localmente, com o mesmo pwd e as mesmas variáveis. Todo checkout dos reusables usa `submodules: recursive`, para o `.commons` estar disponível aos hooks de `apply` (`.commons/bin/commons secrets <módulo>`).
-
-### Pipeline — fluxo resumido
-
-```
-PR     → conform → detect → módulos alterados: code (lint·audit·test) ∥ infra (validate·plan) → check/pr
-main   → conform → detect → split (tag build/<release> por módulo alterado)
-build  → conform → target → reuse (pula checks provados pelo PR) → checks → image → release (tag)
-tag    → deploy  → conform → releases → por módulo: preflight → apply → deployment ∥ migrate → rollout → verify → record → notify
-                                                                      └─► record dispara deploy da release verde anterior (se falhar)
-dispatch em tag → mesmo fluxo, ambiente escolhido (staging padrão; production disponível)
-dispatch em branch → falha sempre
-```
+O hook é a implementação: o `make <módulo>.<step>` do `br4zz4/commons` roda o mesmo script localmente, com o mesmo pwd e as mesmas variáveis. Os checkouts dos reusables usam `submodules: recursive`.
 
 ### Nomes dos jobs
 
-Formato `<módulo> / <job>`: `core / check / test`, `gateway / build`, `checkout / rollout`. Nenhum `name:` tem `${{`. Cada step é nomeado.
+`<módulo> / <step>` no PR (`core / lint`), `build / image`, `deploy / ship`. O gate se chama `check`. A única `matrix` e o único `name:` com expressão são a caixa de um valor por módulo do `pr.yml`. Cada step é nomeado.
 
 ### Pipeline 100% genérico
 
@@ -117,10 +75,10 @@ O método está em `br4zz4:tdd`.
 ### Regras obrigatórias
 
 - **Sem `secrets: inherit`** — secrets explícitos em todo caller de reusable.
-- **Sem `strategy.matrix`** — cada módulo/step é um job literal.
-- **Sem `environment:` em job** — só dentro do `deploy.yml`, nos jobs de produção.
-- **`if: always()`** em `notify` e no gate `check/pr`.
-- **Sem hook `rollback`** — o `record` dispara um deploy da release verde anterior quando `deployment`, `migrate`, `rollout` ou `verify` falham; `apply` falho não faz rollback.
+- **Sem `strategy.matrix`** — cada módulo/step é um job literal (única exceção: a caixa de um valor por módulo no `pr.yml`).
+- **Sem `environment:` em job** — só no `ship` do `deploy.yml`.
+- **Notify sempre roda** e o gate `check` usa `if: ${{ !cancelled() }}`.
+- **Sem hook `rollback`** e sem rollback automático: quem acompanha o deploy decide voltar ou corrigir para a frente.
 - **Sem `WARD_KEY_RESTRICTED` fora do `deploy.yml`** — o `conform` rejeita qualquer outra menção.
 - **Runner:** declarado pelo projeto em `runners` do `modules.json` (chave por job, `*` para os demais); sem declaração, `ubuntu-24.04`. Nunca `ubuntu-latest` fixo no workflow gerado, e o pipeline não impõe um provedor de runner.
 
@@ -130,7 +88,7 @@ O pipeline **não conhece ward**, vault nem secret store: só repassa dois secre
 
 - Chave `secrets` do `modules.json`: `{"default": "<NOME>", "restricted": "<NOME>"}`, com defaults `WARD_KEY_DEFAULT` e `WARD_KEY_RESTRICTED`. Os callers passam esses secrets aos reusables como `WARD_KEY` e `WARD_KEY_RESTRICTED`; outra chave ou nome inválido é erro de render.
 - `WARD_KEY` chega a todos os jobs que rodam hook.
-- `WARD_KEY_RESTRICTED` só chega ao `deploy.yml`, só em produção (vazio nos demais), e só em job com `environment:` de produção (`${{ inputs.environment == 'production' && 'production' || 'staging' }}`). `build`, `code`, `infra`, `warm` e `promote` nunca a recebem; `record` e `preflight` não recebem nenhuma.
+- `WARD_KEY_RESTRICTED` só chega ao `deploy.yml`, só em produção (vazio nos demais), e só em job com `environment:` de produção (`${{ inputs.environment == 'production' && 'production' || 'staging' }}`). `build`, `checks`, `warm` e `promote` nunca a recebem; `prepare` e `check` não recebem nenhuma, e o `record` recebe `WARD_KEY` com a restrita vazia.
 - Nunca secrets colados à mão no GitHub além dessas duas chaves.
 
 ### `./.github/actions/setup` — único ponto de extensão
@@ -153,12 +111,12 @@ Action do **projeto**, executada antes de todo hook (checks, deploy e notify), c
 - Bump de provider de Terraform: `validate` não basta, rode `plan` contra o state real (numa cópia, com `TF_DATA_DIR` próprio) e troque a restrição em **todos** os `versions.tf`/`main.tf`. Majors que renomeiam recursos (cloudflare 4→5) exigem migração de state e não entram por merge automático. `.terraform.lock.hcl` fica no `.gitignore`.
 - Troca de tipo de recurso entre majors de provider (ex.: `cloudflare_record` → `cloudflare_dns_record` no cloudflare 5): use um bloco `moved { from = ..., to = ... }`, não `terraform state mv` (recusa tipos diferentes) nem recriar. Valide abrindo um PR: o job `plan` do CI tem as credenciais que você não tem local e mostra `has moved to` sem `destroy`. O `apply` com `-target` (pré-requisitos e migrate) recusa o `moved` com `Moved resource instances excluded by targeting`; o `apply.sh` do projeto deve ler os `-target="..."` que o Terraform sugere e repetir o apply com eles (função `targeted_apply`), sem edição manual de alvos e sem repetir em erro de outro tipo.
 - Sintaxe do cloudflare 5: `data "cloudflare_zones"` recebe `name = ...` (sem bloco `filter`) e devolve `result[0].id`; `cloudflare_dns_record` exige `ttl` e `name` completo (FQDN, o host inteiro, não o relativo).
-- Dependabot não deve atualizar `actions/*` dentro de workflows gerados pelos pipelines: o `conform` reprova. O bump sai na origem (`render.py` e tag `v5`) e o projeto re-renderiza (`conform.py --root . --mode write --ref v5`).
+- Dependabot não deve atualizar `actions/*` dentro de workflows gerados pelos pipelines: o `conform` reprova. O bump sai na origem (`render.py` e tag `v6`) e o projeto re-renderiza (`conform.py --root . --mode write --ref v6`).
 - Conexão com o Postgres do Neon: `-pooler` (PgBouncer em modo transaction) não preserva `SET search_path`; use o endpoint direto. A `lucid-tenancy` recusa o boot com `-pooler`.
 
 ### Build da imagem no hook
 
-- `ci/checks/build.sh` chama `.commons/bin/commons build-image <módulo> release --platform linux/amd64 --tag <imagem>:<tag>` e dá `docker push`. O checkout do CI não baixa submódulo: rode `git submodule update --init --depth 1 .commons` antes.
+- `ci/checks/build.sh` chama `.commons/bin/commons build-image <módulo> release --platform linux/amd64 --tag <imagem>:<tag>` e dá `docker push`. O checkout dos reusables já baixa os submódulos (`submodules: recursive`).
 - O build da imagem não tem os segredos de runtime. Código de `config/environments/production.rb` que exige uma variável precisa de uma saída para o `assets:precompile` (`SECRET_KEY_BASE_DUMMY` definido), senão o build quebra só no CI.
 - O CI faz eager load de `lib/`: arquivo em `lib/` que não é código da app (cops do rubocop, scripts) sai do autoload (`config.autoload_lib(ignore: %w[... rubocop])`), ou o Zeitwerk derruba a suíte.
 
@@ -178,9 +136,9 @@ Ordem que funcionou (lunetamagica): submodule `.commons` em `v1` → `commons.ct
 - **`run/` com nome reservado** (`lint audit test build validate plan shell db keys remote secrets`) reprova o `conform`: o conteúdo vira hook em `ci/checks/`. `compose.yml` vira só `include:` dos fragmentos do commons (postgres, redis, mail); o app roda no host via `mise`. Remova `makefile`, `.project/make/_main.mk` e o Makefile do módulo para não duplicar targets.
 - **Hooks de infra**: um `ci/lib/env.sh` sourced por todos (projeto, prefixo, região, bucket do state, `TF_VARS`) evita copiar o mesmo `case` em seis scripts. O token do Cloudflare entra em `TF_VARS` a partir de `CLOUDFLARE_API_TOKEN` do escopo `infra`.
 - **Hook `test`** prepara o que o ambiente limpo não tem: build dos assets (`tailwindcss:build`, o `tailwind.css` é gitignored) e o schema do banco. Config de teste nunca exige `REDIS_URL` (`ENV["REDIS_URL"].present?`, não `fetch`): o CI só sobe postgres.
-- **Workflows offline**: o modo `fix` foi removido na v4 e `GH_PIPELINES_TOKEN` não existe mais. Localmente, baixe `conform.py` e `render.py` do `pipelines@v5` numa pasta temporária e rode `python3 conform.py --root <projeto> --mode write --ref v5`; depois `--mode check` deve dar `ok`.
+- **Workflows offline**: o modo `fix` foi removido na v4 e `GH_PIPELINES_TOKEN` não existe mais. Localmente, baixe `conform.py` e `render.py` do `pipelines@v6` numa pasta temporária e rode `python3 conform.py --root <projeto> --mode write --ref v6`; depois `--mode check` deve dar `ok`.
 - **Secrets**: `make git.origin.setup` envia as chaves de `COMMONS_GITHUB_SECRETS` (arquivos `.ward/*.key` locais) como `WARD_KEY_<NS>` e `WARD_KEY_<NS>_RESTRICTED`, ajusta os merges para só merge commit (squash e rebase desligados) e cria o ruleset. Sem `WARD_KEY_<NS>` no repo, o `plan` falha com `no Google Cloud credentials`. `WIF_PROVIDER` e `DEPLOY_SA` não são secrets do GitHub: ficam no ward, em `secrets.<m>.infra.<env>` (valores = outputs do Terraform `github_ci`). O passo do ruleset pode quebrar em `gh` antigo (`gh repo view -R`); os secrets e o merge já foram gravados nesse ponto.
-- **Proteção da main**: depois de trocar de pipeline, os checks exigidos antigos (`test`, `lint`, `audit`) não existem mais e o PR fica `BLOCKED`. Troque a exigência para `check/pr`: `gh api -X PATCH repos/<org>/<repo>/branches/main/protection/required_status_checks -F strict=true -f 'contexts[]=check/pr'`.
+- **Proteção da main**: depois de trocar de pipeline, os checks exigidos antigos (`test`, `lint`, `audit`) não existem mais e o PR fica `BLOCKED`. Troque a exigência para `check`: `gh api -X PATCH repos/<org>/<repo>/branches/main/protection/required_status_checks -F strict=true -f 'contexts[]=check'`.
 - **Repo transferido de org**: atualize `origin`, o `github_repository` do Terraform (condição do WIF) e aplique só `-target=module.github_ci`; sem isso a autenticação do deploy quebra. Transferir para uma org sem vaga de colaborador falha com `insufficient collaborator seats`; remova o colaborador (ex.: bot) e repita.
 - **Agente**: `make <m>.*` e `git.origin.setup` carregam o ward, que se recusa a ler em modo agente. Valide os hooks direto: `mise exec -C modules/<m>/code -- sh ci/checks/lint.sh`. Console remoto e `make core.remote` o usuário roda no terminal.
 - **Depois do merge**: acompanhe `main` (build, release) e `deploy` (apply, rollout, verify, record) com `gh run watch`; só então ping nas telas. O deploy recebe `TENANT_BASE_DOMAIN` e demais envs do Terraform no `apply`.
