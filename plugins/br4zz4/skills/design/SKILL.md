@@ -40,6 +40,7 @@ The deliverable is a clickable prototype of everything being altered. Every cont
 - Use several greys, one per layer: page, container (column, panel, modal), surface (card, item), control (button, field). A flat grey with outlines only is not enough.
 - Every container the app has is a layer, the outer ones too: the area around the columns or cards needs its own grey, visibly different from the page and from what it holds.
 - Shape is part of size and position: keep real heights, paddings, gaps and radii.
+- All text reads clearly on its background, status colours included: pale red or green on a light tone is a defect.
 - Keep the greys light. A wireframe has no dark mode: theme belongs to high fidelity, and near-black reads as dark mode.
 - Colour marks only what the change adds or alters, so it reads at a glance. Use the primary colour of the product's design system. With no colour defined yet, or a primary that is black, grey or red, fall back to purple (`#6d28d9`). Say so in a legend.
 - Everything inside the changed block is a shade of that colour: background, text, borders, buttons and samples. Nothing grey or white stays inside it. An existing container that only gains a block stays grey; colour the new block.
@@ -123,7 +124,7 @@ Run the check on every wireframe before anyone sees it, with one `--click` per s
 node <this skill's folder>/check.mjs wireframe.html --click '<selector>' --shots shots/
 ```
 
-It runs at 1280px and 390px and fails on horizontal scroll, cut controls, a control with no visible shape, content off centre in a control, text characters used as icons, a control inside the change that does nothing, a grey control that navigates, colour outside the change, grey or white inside it, layers with the same tone and dark mode. Fix every finding and run it again until it says `ok`. Then open the screenshots and look at them: the check does not know if the screen matches the real one. Do not ask the person to find what the check finds. If it cannot run, verify each item by hand and say so.
+It runs at 1280px and 390px and fails on horizontal scroll, cut controls, a control with no visible shape, content off centre in a control, text with contrast below 4.5, text characters used as icons, a control inside the change that does nothing, a grey control that navigates, colour outside the change, grey or white inside it, layers with the same tone and dark mode. Fix every finding and run it again until it says `ok`. Then open the screenshots and look at them: the check does not know if the screen matches the real one. Do not ask the person to find what the check finds. If it cannot run, verify each item by hand and say so.
 
 ## Review
 
