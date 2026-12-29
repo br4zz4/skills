@@ -1,7 +1,7 @@
 ---
 name: tdd
 description: Test-driven development (red-green-refactor). Use when implementing any feature or bugfix test-first, before writing implementation code, when the user mentions "red-green-refactor", or asks for integration tests.
-version: 3.2.0
+version: 3.3.0
 ---
 
 # br4zz4:tdd
@@ -143,6 +143,20 @@ Many fast unit tests, few integration tests, very few e2e: a pyramid. The unit l
 - **Alarm signs**: a test for one branch that triggers the whole flow; a file with dozens of tests of about a second each; a fake that runs many subprocesses per call. Fix by moving the scenario down to the unit layer.
 - **Do not add a scenario to the integration or e2e layer when it fits the unit layer.**
 
+### The test job of a pull request: under 60 seconds
+
+The test job of the PR's CI takes **less than 60 seconds**, from the start of the job to its end (waiting for a runner does not count). It runs **unit tests, and integration tests at most**. System, browser and end-to-end tests never run in it.
+
+- **Measure before you cut.** Split the job into fixed cost (containers, checkout, toolchain, database, boot) and test time, and get the cost of each test file. The fixed cost comes out of the same 60 seconds.
+- **Give the selection a ceiling, not only a filter.** Selecting by diff alone still ends in the whole suite when the diff touches a central file. Record the seconds of each test file and fill a fixed budget in this order: tests changed in the PR (always), tests named after the changed files, impacted unit tests, impacted integration tests.
+- **The whole suite is never the fallback.** With no impact data, or a change to a shared input (lockfile, config, test helper), fill the budget with a sample of unit tests.
+- **Say what was left out.** The job logs how many test files the ceiling cut. Nothing is deleted: the rest stays runnable on demand (`run/regression` or the project's equivalent).
+- **The fixed cost is usually the larger part.** Cut it before cutting tests: boot the app once (prepare the database inside the test process), turn durability off in the throwaway database (`fsync`), and do not download actions or open secrets the test step does not use. A CI runner downloads every action a composite names, even in a skipped step.
+- **The ceiling is in summed test seconds, far below 60.** Set it from measured runs on a busy runner, not from the arithmetic of the worker count.
+- **Slow scripts run in parallel slices.** A shell test file whose cases each build their own sandbox can be split by case. Waiting inside a test is on a condition, never on a fixed sleep, or it fails once it shares the CPU.
+- **More jobs is not free.** Shards that exceed the runner pool trade test time for queue time; measure from push to green, not only the job.
+- **The trade-off is explicit.** What the ceiling cuts is not proven before the merge. Where the merge goes straight to production, tell the user, and run the whole suite on demand before merging a large or risky change.
+
 ## Anti-patterns
 
 - **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks on a refactor that changed no behavior.
@@ -175,7 +189,7 @@ Tests belong to the **tester**; production code belongs to the **builder** and t
 | RED — in its own red-first worktree, cut from the builder's stub of the seams: one test per Gherkin scenario of the PR, without reading implementation | tester |
 | Verify RED — each test fails for missing behavior against the stub, never for a load error or typo; commit on its own branch, no push | tester |
 | GREEN — minimal implementation: devs in their worktrees (first pass), then the builder after the meeting point (merge of the red-first and dev branches) | devs / builder |
-| Verify GREEN — `test.diff` + lint, inline by the builder; the full suite runs in the PR's CI | builder |
+| Verify GREEN — `test.diff` + lint, inline by the builder; the PR's CI runs the selection of its test job (under 60 s) | builder |
 | REFACTOR — production code only; tests stay green | devs / builder |
 
 The red-first acceptance tests are the outer loop; vertical slicing (one test, one implementation) applies inside the first pass.
@@ -186,7 +200,7 @@ Need a new or changed test during implementation → ask the tester in the PR's 
 
 ## Fast loop: `run/test.diff`
 
-While implementing, run only the tests related to what changed, not the whole suite. Every project exposes this as `run/test.diff` (or the project's `make <module>.test.diff`); it runs the tests of the files changed since the merge-base with `origin/main`, plus uncommitted and untracked files. The full suite is never run locally: the PR's CI runs it and the merge waits for it to be green.
+While implementing, run only the tests related to what changed, not the whole suite. Every project exposes this as `run/test.diff` (or the project's `make <module>.test.diff`); it runs the tests of the files changed since the merge-base with `origin/main`, plus uncommitted and untracked files. The PR's CI applies the same idea under a 60-second ceiling (see "The test job of a pull request"), and the merge waits for it to be green. The full suite is not part of this loop: run it on demand before merging a large or risky change.
 
 This skill ships a generic script, `test.diff`, next to this file. Copy it to `run/test.diff` (`chmod +x`) in a project that has none:
 
@@ -194,7 +208,7 @@ This skill ships a generic script, `test.diff`, next to this file. Copy it to `r
 - `retest` is opt-in (`TEST_DIFF_RETEST=1`, Rails apps only): `retest` 2.5.0 crashes with `exit nil` when it cannot resolve a test (it resolves paths from the repo root, so it fails in a monorepo module) and its `--rake` setup builds a wrong path in gem repos. Prefer the default.
 - Argument: an optional base ref (default: merge-base with `origin/main`). No matching test prints a message and exits 0.
 
-Builder and tester call it after every task; a change to a shared helper or config still goes through `test.diff` locally, and the CI covers the rest.
+Builder and tester call it after every task; a change to a shared helper or config still goes through `test.diff` locally; it is also the case for running the full suite on demand before the merge.
 
 ### Analyze, fix in batch, then run
 

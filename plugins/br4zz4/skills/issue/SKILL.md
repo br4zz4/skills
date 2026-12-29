@@ -1,7 +1,7 @@
 ---
 name: issue
 description: Use when something unplanned shows up during implementation (bug, risk, debt, missing piece outside the current scope) and must be recorded as a GitHub issue with a classified urgency, critical ones also get an automatic fix PR.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # br4zz4:issue
@@ -64,7 +64,7 @@ Right after the issue exists, without asking:
 1. **Isolate:** new worktree/branch from `main` (`br4zz4:worktree`), named `fix/issue-<n>-<slug>`. Never mix the fix into the current spec's branch.
 2. **Red first:** the **tester** writes the failing test that reproduces it (`br4zz4:tdd`), without reading the implementation.
 3. **Fix** at the source (see "fix at the origin" rules: own code in the owning repo, never a workaround in the consumer).
-4. **Verify:** `br4zz4:verify`, full suite green.
+4. **Verify:** `br4zz4:verify`, `test.diff` green, and the full suite on demand when the fix is large or risky.
 5. **PR:** apply `br4zz4:pr` with `Fixes #<n>` in the body and the `urgency:critical` label. Merge it yourself only when its CI is green (merging into `main`/staging is always authorized; never production, except in a repo with `production: merge-main` in its `## Produção` section, where `main` is production).
 6. **Comment** the PR link on the issue.
 
