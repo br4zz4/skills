@@ -23,7 +23,7 @@ Every design deliverable follows one of two contracts. Name which one before dra
 - Use several greys, one per layer: page, container (column, panel, modal), surface (card, item), control (button, field). A flat grey with outlines only is not enough.
 - Shape is part of size and position: keep real heights, paddings, gaps and radii.
 - Keep the greys light. A wireframe has no dark mode: theme belongs to high fidelity, and near-black reads as dark mode.
-- Colour marks only what the change adds or alters, so it reads at a glance. Use the product's primary colour; if the primary is black, grey or red, use magenta. Say so in a legend.
+- Colour marks only what the change adds or alters, so it reads at a glance. Use the primary colour of the product's design system. With no colour defined yet, or a primary that is black, grey or red, fall back to purple (`#6d28d9`). Say so in a legend.
 - Everything inside the changed block is a shade of that colour: background, text, borders, buttons and samples. Nothing grey or white stays inside it. An existing container that only gains a block stays grey; colour the new block.
 
 ## Measure before drawing
