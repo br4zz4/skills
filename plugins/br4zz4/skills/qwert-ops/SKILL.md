@@ -1,7 +1,7 @@
 ---
 name: qwert-ops
-description: "Local machine only: How to operate qwert (dev environment manager) safely — declared tools, profiles, recipes, hooks, apply/uninstall risks. Load before touching any qwert machine."
-compatibility: Requires the user's own machine with qwert and OpenCode or Claude Code CLI; not for chat or cloud sessions.
+description: "Requires qwert: How to operate qwert (dev environment manager) safely — declared tools, profiles, recipes, hooks, apply/uninstall risks. Load before touching any qwert machine."
+compatibility: Requires a machine managed with qwert and the OpenCode or Claude Code CLI; not for chat or cloud sessions.
 ---
 
 # qwert-ops

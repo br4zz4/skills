@@ -9,4 +9,4 @@
 - **Synced copy**: the read-only clone that qwert owns (`~/.local/share/qwert/skills/br4zz4`). Reset to `origin/main` on every sync; never edited by hand.
 - **Daily sync**: the scheduled job that refreshes the synced copy and rebuilds the OpenCode links.
 - **OpenCode link**: a symlink `~/.config/opencode/skills/br4zz4:<skill>` pointing into the synced copy, so OpenCode sees the same `br4zz4:<skill>` id that Claude shows.
-- **Machine-local skill**: a skill that only makes sense on the user's own machine (qwert, OpenCode agents, local project tree). Marked with `compatibility` and a description prefix so chat surfaces skip it.
+- **qwert skill**: a skill that needs a machine managed with qwert (agent team, worktrees, OpenCode setup). Marked with `compatibility` and a description prefix so chat surfaces skip it.

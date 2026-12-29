@@ -28,7 +28,7 @@ scripts/validate.sh
 ## Add or edit a skill
 
 1. Create `plugins/br4zz4/skills/<skill>/SKILL.md` with frontmatter `name` (lowercase, digits and hyphens, equal to the folder name) and `description` (up to 1024 characters).
-2. Skills that only make sense on the author's own machine set `compatibility` and start the description with `Local machine only: `.
+2. Skills that need a machine managed with qwert set `compatibility` and start the description with `Requires qwert: `.
 3. Keep it generic: nothing specific to a project, company or environment (see [AGENTS.md](AGENTS.md)). `make validate` rejects what it can recognize.
 4. Run `make hooks` once per clone, then `make validate` and `make test`.
 5. Commit to `main`.
