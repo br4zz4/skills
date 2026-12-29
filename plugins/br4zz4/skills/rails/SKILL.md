@@ -8,6 +8,8 @@ version: 1.12.1
 
 > **TLDR**: Arrow Architecture in Rails — `core/ports/bridges/platform` folders, lucid-case cases (`app/core/cases`) named as the business speaks, explicit orchestration (no `flow`), async effects via the lucid-case transactional outbox (`emit`, `Subscriber`), Solid Cache and Cloud Tasks (or Solid Queue) on Postgres.
 
+Whether a project uses the lucid gems is decided by the hard rules of `br4zz4:lucid`, which win over this skill: a project that has its own use cases, tenancy or panel and has not adopted a gem keeps its own way.
+
 Principles and laws live in `br4zz4:arrow-architecture` (without the plugin: `arrow-architecture`). This skill is the Rails application of them. If the project's `ARCHITECTURE.md` declares another architecture, that file wins on layers and folders.
 
 ## Setup

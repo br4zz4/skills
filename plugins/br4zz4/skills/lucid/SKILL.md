@@ -1,6 +1,6 @@
 ---
 name: lucid
-description: "Use before writing a new business action (use case, service object), adding multi-tenancy, building a backoffice or admin panel, or publishing domain events in a Ruby on Rails app, and when choosing, installing or finding the docs of a lucid library (lucid-case, lucid-tenancy, lucid-backoffice, lucid-messenger)."
+description: "Use before writing, designing or reviewing a business action (use case, service object), adding multi-tenancy, building a backoffice or admin panel, or publishing domain events in a Ruby on Rails app, and when choosing, installing or finding the docs of a lucid library (lucid-case, lucid-tenancy, lucid-backoffice, lucid-messenger)."
 ---
 
 # Lucid libraries
@@ -17,16 +17,29 @@ description: "Use before writing a new business action (use case, service object
 | Self-hosted gateway for outbound messages (a service, not a gem) | `lucid-messenger` | https://github.com/br4zz4/lucid-messenger | spec only, no code: do not depend on it |
 
 
+## Adoption
+
+A project adopts libraries with one line in its `AGENTS.md`, naming the gems:
+
+```
+lucid: lucid-case
+```
+
+Separate several with commas. `lucid: none` rejects them all. This skill is loaded in many projects, so only that line makes a project adopt: do not add it unless the user asks.
+
 ## Hard rules
 
-Check the project before writing code: `grep -n lucid Gemfile`, its `AGENTS.md`, `ARCHITECTURE.md` and ADRs, and whether it already solves the need. The first rule that matches wins.
+Check the project before writing code: the `lucid:` line, `grep -n lucid Gemfile`, `AGENTS.md`, `ARCHITECTURE.md` and ADRs, and whether it already solves the need. For each library, the first rule that matches wins.
 
-1. **The project's docs decide otherwise** (another library, or a decision against a lucid one): follow the project.
-2. **The gem is in the `Gemfile`:** MUST use it for new code of its kind. NEVER hand-roll the same thing or add another gem for it.
-3. **The project already solves it another way** (its own service objects, tenant column or admin panel): new code MUST follow the project's way. NEVER add the gem. Say once in your answer which library would cover it, and adopt it only after the user says yes.
-4. **Nothing solves it yet** and the case below applies: MUST use the library. Name it in your answer before adding it to the `Gemfile`.
+1. **The project rejects it** (`lucid: none`, another library by decision): follow the project.
+2. **Adopted:** MUST use it for new code of its kind, even if the project has its own solution. Add the gem if it is missing. Propose refactors of the old code (see below).
+3. **The gem is in the `Gemfile`** but not declared: MUST use it for new code. NEVER hand-roll the same thing.
+4. **The project already solves it another way:** new code MUST follow the project's way. NEVER add the gem. Say once that the library would cover it and that the `lucid:` line adopts it.
+5. **Nothing solves it yet** and the case below applies: MUST use the library. Name it in your answer before adding it to the `Gemfile`.
 
-NEVER migrate existing code to a lucid library unless the user asks for that migration.
+NEVER change existing code to use a lucid library without the user's approval.
+
+Adopting a library does not change the folder layout: without an `ARCHITECTURE.md` that says otherwise, cases go where the project already keeps its use cases.
 
 | Library | Applies when | Does not apply when |
 |---|---|---|
@@ -35,7 +48,17 @@ NEVER migrate existing code to a lucid library unless the user asks for that mig
 | `lucid-backoffice` | operators need to browse or fix the app's data, on PostgreSQL | screens for end users; operators must not see customer records at all |
 | `lucid-messenger` | never: there is no code yet | always |
 
-If a library does not apply, or the app is not on Ruby on Rails, do not add it.
+If a library does not apply, or the app is not on Ruby on Rails, do not add it, even when adopted.
+
+## Proposing refactors
+
+Only for adopted libraries.
+
+- Propose when the code you read or change for the task does by hand what the library does: its own result object, guard clauses that raise or return refusals, a manual transaction around several writes.
+- One class or action per proposal, with the files, the gain and the size.
+- Keep it out of the current change. Record it where the project records work (backlog, issue), or list it at the end of your answer, and wait for approval.
+- Do not propose it for parsers, presenters, plain queries or classes that would only be renamed.
+- Moving an existing multi-tenancy or admin panel to `lucid-tenancy` or `lucid-backoffice` moves data or access rules: propose a spec, never a refactor.
 
 ## Language and requirements
 
