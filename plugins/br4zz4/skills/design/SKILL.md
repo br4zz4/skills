@@ -1,7 +1,7 @@
 ---
 name: design
 description: Apply to anything that produces or reviews interface - wireframe, mockup, prototype, high fidelity, screen or layout change. Wireframe is faithful in size and position; high fidelity is pixel perfect.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # br4zz4:design
@@ -17,6 +17,19 @@ Every design deliverable follows one of two contracts. Name which one before dra
 | Deviation allowed outside the requested change | 1px, for rounding | none |
 
 **Wireframe is about size and position, not style.** **High fidelity is pixel perfect.** Both hold on every width the product supports; check at least one desktop and one narrow mobile width.
+
+## Wireframe: use the sheet, write no colour
+
+[wireframe.css](wireframe.css) applies the colour rules below, so they are not yours to decide. Put `<html data-wireframe>` on the deliverable and inline the sheet in a `<style>` (if the platform already injects it for that attribute, the attribute is enough). Your own CSS holds only structure, sizes, spacing, radii and position.
+
+| Class | Use |
+|---|---|
+| `wf-box` | every container and surface; its tone follows the nesting |
+| `wf-change` | the block the change adds or alters; everything inside turns into shades of the highlight |
+| `wf-primary` | the main action |
+| `wf-fill` | solid marks: dot, bar, avatar |
+
+Set `style="--wf-accent:#hex"` on `<html>` when the product has a primary colour that is not black, grey or red. Draw icons as inline SVG with `currentColor`.
 
 ## Wireframe: greys show the layers
 
@@ -44,6 +57,16 @@ A new screen starts from the frame and components of the closest existing one. N
 - Include what is at the edges: side panels that peek, collapsed neighbours, headers, bottom bars, content cut by the fold or by horizontal scroll.
 - What takes the full width or height in the app takes it in the deliverable.
 - Change only what was asked. The rest stays as measured.
+
+## Check before showing
+
+Run the check on every wireframe before anyone sees it, with one `--click` per screen or state it can reach:
+
+```sh
+node <this skill's folder>/check.mjs wireframe.html --click '<selector>' --shots shots/
+```
+
+It runs at 1280px and 390px and fails on horizontal scroll, cut controls, a control with no visible shape, content off centre in a control, text characters used as icons, colour outside the change, grey or white inside it, layers with the same tone and dark mode. Fix every finding and run it again until it says `ok`. Then open the screenshots and look at them: the check does not know if the screen matches the real one. Do not ask the person to find what the check finds. If it cannot run, verify each item by hand and say so.
 
 ## Review
 
