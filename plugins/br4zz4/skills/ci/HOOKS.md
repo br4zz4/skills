@@ -54,7 +54,7 @@ O resto quem exporta é o `setup` do projeto.
 |---|---|---|
 | `lint` | estilo e análise estática | só leitura |
 | `audit` | auditoria de segurança e dependências | só leitura |
-| `test` | os testes que a mudança toca | precisa de dois arquivos: o `pr` e o `build` rodam `run/test.diff`, e o `conform` também exige `run/test` (suíte inteira); só unitário e integração |
+| `test` | os testes que a mudança toca | precisa de dois arquivos: o `pr` e o `build` rodam `run/test.diff`; o `conform` também exige `run/test`, a suíte inteira, que os workflows gerados não rodam (é para rodar local); só unitário e integração |
 | `deps` | instalar dependências | opcional; sem `run/deps` o `warm` roda o `lint` |
 | `validate` | formatar e validar a infra | sem credencial; roda também em fork |
 | `plan` | mostrar o que a release mudaria | nunca muda nada |
