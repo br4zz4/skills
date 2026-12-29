@@ -1,7 +1,7 @@
 ---
 name: qwert-opencode-plugin
-description: "Local machine only: Write, build, publish, and install an opencode plugin (TUI or server). Use when creating a plugin, fixing one that won't load, publishing to npm, or adding it to the qwert setup. Covers the validated working pattern (JS build + npm/ scoped name) and the known broken ones (raw .tsx in npm)."
-compatibility: Requires the user's own machine with qwert and OpenCode or Claude Code CLI; not for chat or cloud sessions.
+description: "Requires qwert: Write, build, publish, and install an opencode plugin (TUI or server). Use when creating a plugin, fixing one that won't load, publishing to npm, or adding it to the qwert setup. Covers the validated working pattern (JS build + npm/ scoped name) and the known broken ones (raw .tsx in npm)."
+compatibility: Requires a machine managed with qwert and the OpenCode or Claude Code CLI; not for chat or cloud sessions.
 ---
 
 # br4zz4:qwert-opencode-plugin

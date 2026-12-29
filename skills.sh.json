@@ -19,6 +19,7 @@
         "architecture",
         "patterns",
         "structure",
+        "design",
         "docs"
       ]
     },
@@ -53,14 +54,13 @@
       ]
     },
     {
-      "title": "Local machine",
-      "description": "For the author's own setup: agent team, git worktrees, terminal and qwert.",
+      "title": "qwert machines",
+      "description": "For machines managed with qwert: the agent team, git worktrees, operating qwert and writing OpenCode plugins.",
       "skills": [
         "team",
         "worktree",
         "qwert-ops",
-        "qwert-opencode-plugin",
-        "qwert-terminal-shortcut"
+        "qwert-opencode-plugin"
       ]
     },
     {

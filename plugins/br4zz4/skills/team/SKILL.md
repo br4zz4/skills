@@ -1,7 +1,7 @@
 ---
 name: team
-description: "Local machine only: Use to know the agent team roster, delegation matrix, model tiers and spec execution flow. Load before delegating or deciding whether to do a task yourself."
-compatibility: Requires the user's own machine with qwert and OpenCode or Claude Code CLI; not for chat or cloud sessions.
+description: "Requires qwert: Use to know the agent team roster, delegation matrix, model tiers and spec execution flow. Load before delegating or deciding whether to do a task yourself."
+compatibility: Requires a machine managed with qwert and the OpenCode or Claude Code CLI; not for chat or cloud sessions.
 version: 5.1.0
 ---
 

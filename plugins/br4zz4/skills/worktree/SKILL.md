@@ -1,7 +1,7 @@
 ---
 name: worktree
-description: "Local machine only: Use when creating, moving, or removing git worktrees. Defines where worktrees live and how they must be named and ignored."
-compatibility: Requires the user's own machine with qwert and OpenCode or Claude Code CLI; not for chat or cloud sessions.
+description: "Requires qwert: Use when creating, moving, or removing git worktrees. Defines where worktrees live and how they must be named and ignored."
+compatibility: Requires a machine managed with qwert and the OpenCode or Claude Code CLI; not for chat or cloud sessions.
 version: 1.2.0
 ---
 
