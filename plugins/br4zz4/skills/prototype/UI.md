@@ -26,10 +26,12 @@ One self-contained file:
 
 ## Pick the fidelity
 
+The contract of each fidelity, how to measure and how to review live in `br4zz4:design`. Read it before drawing. Variants differ only where the request is open; the rest of the screen, edges included, stays as measured.
+
 Decide how finished the variants must be, from the wording of the request:
 
-- **Wireframe** (default, and the choice when in doubt): the request says "wireframe", "sketch", "layout idea", "options", "how could it look", or says nothing about finish. Show structure and information hierarchy without visual polish. Placeholders, fake data, and neutral styling are fine, and there is no need to read the code in depth. All the rules below still apply: 3 radically different variants and the floating switcher.
-- **High fidelity**: the request says "high fidelity", "hi-fi", "pixel perfect", "same as the app", "visually production-ready", or asks for detail and finish. **Before drawing anything**, read the screen's code and the design system (components, tokens, theme, spacing, typography, icons, empty/loading/error states, responsiveness). Then reproduce them faithfully inside the HTML: copy the real tokens, colours, typography, spacing, icons, and markup into the file, and cover the empty, loading, and error states. Never import or mount the app's components, and never invent a parallel style.
+- **Wireframe** (default, and the choice when in doubt): the request says "wireframe", "sketch", "layout idea", "options", "how could it look", or says nothing about finish. Faithful to the real screen in size and position, with no style: grey, 1px lines, neutral font. For an existing screen, measure it from the app or the code before drawing. All the rules below still apply: 3 radically different variants and the floating switcher.
+- **High fidelity**: the request says "high fidelity", "hi-fi", "pixel perfect", "same as the app", "visually production-ready", or asks for detail and finish. Pixel perfect against the app. **Before drawing anything**, read the screen's code and the design system (components, tokens, theme, spacing, typography, icons, empty/loading/error states, responsiveness). Then reproduce them faithfully inside the HTML: copy the real tokens, colours, typography, spacing, icons, and markup into the file, and cover the empty, loading, and error states. Never import or mount the app's components, and never invent a parallel style.
 - **Doubt between the two → wireframe.**
 
 State the assumed fidelity in the plan line of step 1.
@@ -53,7 +55,7 @@ It holds up whether or not the user is available to push back.
 Draft each variant against these constraints:
 
 - The screen's purpose and the data it shows, as fake data.
-- The chosen fidelity: wireframe keeps polish out, while high fidelity replicates the app's real tokens, markup, and states, and finish is the point.
+- The chosen fidelity: wireframe keeps style out but keeps real sizes and positions, while high fidelity replicates the app's real tokens, markup, and states, and finish is the point.
 - A clear label per variant, such as `A (Table)`, `B (Sidebar layout)`, `C (Timeline)`.
 
 Variants have to be **structurally different**: another layout, another information hierarchy, another main affordance, and not just another palette. Three lightly modified card grids are wallpaper, not a UI prototype. When two drafts end up too close, redo one and add explicit guidance like "do not use a card grid".

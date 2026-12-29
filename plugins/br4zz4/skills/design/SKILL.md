@@ -1,0 +1,46 @@
+---
+name: design
+description: Apply to anything that produces or reviews interface - wireframe, mockup, prototype, high fidelity, screen or layout change. Wireframe is faithful in size and position; high fidelity is pixel perfect.
+version: 1.0.0
+---
+
+# br4zz4:design
+
+Every design deliverable follows one of two contracts. Name which one before drawing. In doubt, wireframe.
+
+| | Wireframe | High fidelity |
+|---|---|---|
+| Structure, order, size and position | same as the real screen | same as the real screen |
+| Screen edges (peeking columns, fixed bars, cut content) | required | required |
+| Text | real, at real size and line height | real, in the real font |
+| Colour, shadow, gradient, final icons | out: grey, 1px lines, neutral font | identical to the app |
+| Deviation allowed outside the requested change | 1px, for rounding | none |
+
+**Wireframe is about size and position, not style.** **High fidelity is pixel perfect.** Both hold on every width the product supports; check at least one desktop and one narrow mobile width.
+
+## Measure before drawing
+
+Never draw an existing screen from memory. Take numbers from the first source available:
+
+1. A capture of the running app, at the target width.
+2. A screenshot the user attached, for structure and proportion only; take numbers from the code.
+3. The code: open the view and its partials, follow each class to the stylesheet, apply the media queries of each width, resolve variables and do the arithmetic. Then check the scripts that change the initial state (collapsed panel, active tab, scroll position).
+
+Record a **measurement table** next to the deliverable: element, value per width, source (file and line, or capture). Cover the main blocks, the edges and everything the change touches. A value without a source is marked "estimated".
+
+A new screen starts from the frame and components of the closest existing one. Name it.
+
+## Draw the whole screen
+
+- Include what is at the edges: side panels that peek, collapsed neighbours, headers, bottom bars, content cut by the fold or by horizontal scroll.
+- What takes the full width or height in the app takes it in the deliverable.
+- Change only what was asked. The rest stays as measured.
+
+## Review
+
+Compare deliverable and reference at each width, side by side or overlaid.
+
+- Against a wireframe: structure, order, size, position and edges. Style is not a finding.
+- Against high fidelity: everything. Any difference is a finding.
+- Each finding names the element, the width, the expected value, the found value and the source.
+- If you could not measure something, say so. Never report it as matching.
