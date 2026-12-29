@@ -1,0 +1,78 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "top",
+  "groupings": [
+    {
+      "title": "Arrow Architecture",
+      "description": "Simplifies projects and makes them uniform: explicit arrows, four layers (ports, core, bridges, platform), and how to apply them in Rails.",
+      "skills": [
+        "arrow-architecture",
+        "rails"
+      ]
+    },
+    {
+      "title": "Plan and build",
+      "description": "Plan a change in a spec, then write the code with clear architecture and patterns.",
+      "skills": [
+        "spec",
+        "architecture",
+        "patterns",
+        "structure",
+        "docs"
+      ]
+    },
+    {
+      "title": "Review and ship",
+      "description": "Check, verify, commit, open the pull request and finish the work.",
+      "skills": [
+        "check",
+        "verify",
+        "commit",
+        "pr",
+        "finish",
+        "issue"
+      ]
+    },
+    {
+      "title": "Infrastructure",
+      "description": "CI, containers, Makefiles, secrets, and macOS and Linux compatibility.",
+      "skills": [
+        "ci",
+        "docker",
+        "make",
+        "credentials",
+        "cross-platform"
+      ]
+    },
+    {
+      "title": "Visual input",
+      "description": "Read screenshots, mockups, diagrams and charts.",
+      "skills": [
+        "vision"
+      ]
+    },
+    {
+      "title": "Local machine",
+      "description": "For the author's own setup: agent team, git worktrees, terminal and qwert.",
+      "skills": [
+        "team",
+        "worktree",
+        "qwert-ops",
+        "qwert-opencode-plugin",
+        "qwert-terminal-shortcut"
+      ]
+    },
+    {
+      "title": "Adapted skills",
+      "description": "Adapted from Matt Pocock's skills (github.com/mattpocock/skills, MIT).",
+      "skills": [
+        "diagnosing-bugs",
+        "grill-me",
+        "grill-with-docs",
+        "grilling",
+        "prototype",
+        "tdd"
+      ]
+    }
+  ]
+}
