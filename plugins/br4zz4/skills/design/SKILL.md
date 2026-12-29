@@ -13,10 +13,16 @@ Every design deliverable follows one of two contracts. Name which one before dra
 | Structure, order, size and position | same as the real screen | same as the real screen |
 | Screen edges (peeking columns, fixed bars, cut content) | required | required |
 | Text | real, at real size and line height | real, in the real font |
-| Colour, shadow, gradient, final icons | out: grey, 1px lines, neutral font | identical to the app |
+| Colour, shadow, gradient, final icons | out: layered greys, 1px lines, neutral font; one highlight colour on what changes | identical to the app |
 | Deviation allowed outside the requested change | 1px, for rounding | none |
 
 **Wireframe is about size and position, not style.** **High fidelity is pixel perfect.** Both hold on every width the product supports; check at least one desktop and one narrow mobile width.
+
+## Wireframe: greys show the layers
+
+- Use several greys, one per layer: page, container (column, panel, modal), surface (card, item), control (button, field). A flat grey with outlines only is not enough.
+- Shape is part of size and position: keep real heights, paddings, gaps and radii.
+- Colour marks only what the change adds or alters, so it reads at a glance. Use one hue that is not in the product's palette and does not mean error or success (magenta by default), and say so in a legend. An entirely new screen gets the colour on its frame, not on everything inside.
 
 ## Measure before drawing
 

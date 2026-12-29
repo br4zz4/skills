@@ -30,7 +30,7 @@ The contract of each fidelity, how to measure and how to review live in `br4zz4:
 
 Decide how finished the variants must be, from the wording of the request:
 
-- **Wireframe** (default, and the choice when in doubt): the request says "wireframe", "sketch", "layout idea", "options", "how could it look", or says nothing about finish. Faithful to the real screen in size and position, with no style: grey, 1px lines, neutral font. For an existing screen, measure it from the app or the code before drawing. All the rules below still apply: 3 radically different variants and the floating switcher.
+- **Wireframe** (default, and the choice when in doubt): the request says "wireframe", "sketch", "layout idea", "options", "how could it look", or says nothing about finish. Faithful to the real screen in size and position, with no style: layered greys, neutral font, and one highlight colour on what changes. For an existing screen, measure it from the app or the code before drawing. All the rules below still apply: 3 radically different variants and the floating switcher.
 - **High fidelity**: the request says "high fidelity", "hi-fi", "pixel perfect", "same as the app", "visually production-ready", or asks for detail and finish. Pixel perfect against the app. **Before drawing anything**, read the screen's code and the design system (components, tokens, theme, spacing, typography, icons, empty/loading/error states, responsiveness). Then reproduce them faithfully inside the HTML: copy the real tokens, colours, typography, spacing, icons, and markup into the file, and cover the empty, loading, and error states. Never import or mount the app's components, and never invent a parallel style.
 - **Doubt between the two → wireframe.**
 
