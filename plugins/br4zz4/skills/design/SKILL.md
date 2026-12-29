@@ -1,7 +1,7 @@
 ---
 name: design
 description: Apply to anything that produces or reviews interface - wireframe, mockup, prototype, high fidelity, screen or layout change. Wireframe is faithful in size and position; high fidelity is pixel perfect.
-version: 1.2.0
+version: 1.3.0
 ---
 
 # br4zz4:design
@@ -71,6 +71,10 @@ These apply to what the change adds or alters, in wireframe and high fidelity, a
 - Short blocks with no order between them may sit side by side, one column on narrow screens. Rows with controls that are read and compared go one below the other.
 - Sibling items share alignment, width, height and internal positions. Indent only for a real parent and child.
 - Group related items under the name of the stage or subject they belong to.
+- A viewer or tool opened over the screen (live preview, catalogue, comparison) takes the whole screen: its content stretches to the bottom and its navigation stays at the foot.
+- A live preview of the choices sits beside them when there is room, and after them on narrow screens.
+- On narrow screens reduce the size of samples and centre them in their container.
+- Scrollbars and other native parts follow the theme of the surface they are on.
 
 **Controls and actions**
 - Every field, slider and toggle shows the name of what it sets, and its current value.
@@ -78,6 +82,17 @@ These apply to what the change adds or alters, in wireframe and high fidelity, a
 - The same action opens the same component everywhere in the product.
 - An action the person must take is a visible control with a text label, placed with the item it acts on. Hover is never the only way: click, touch and keyboard focus reach the same content.
 - Targets are at least 24x24px (44px on touch), and focus is visible.
+- The shape tells the choice: round mark for one, square box for several. With a limit, state it in the question and disable the rest once it is reached.
+- What does something looks like a button; a bare link is for navigation. A reference link never looks like the place to choose.
+- The confirmation sits at the right end of its block. No floating or sticky bar unless asked.
+- No button on its own with no context: give it a heading or message that says what it starts.
+- When the whole card stands for an item, the whole card toggles it.
+- Labels read as natural speech. Reread each one out loud.
+
+**Flows in steps**
+- Each step says what to do on it, before the content.
+- Optional items start unchecked, with how many are out and one control to mark them all and undo it.
+- Parts hidden behind tabs are announced (how many, numbered), start at the basic one and have a button to the next.
 
 **Detail and disclosure**
 - Long or secondary content starts collapsed, with its title and a one-line description still visible.
@@ -87,6 +102,7 @@ These apply to what the change adds or alters, in wireframe and high fidelity, a
 **Truth**
 - Names, roles, texts and rules come from the product and its code. Do not invent them; if the person asks for something the product does not do today, say so.
 - A correction from the person applies to every similar place, not only to the one they pointed at.
+- When the screen shows something that must run for real (a build, a preview of a branch), say what in the prototype is simulated and write down what has to run.
 
 ## Design system
 
