@@ -1,7 +1,7 @@
 ---
 name: rails
 description: Use when writing or reviewing Rails code. Applies Arrow Architecture (ports, core, bridges, platform) to Rails.
-version: 1.12.0
+version: 1.12.1
 ---
 
 # commons:rails
@@ -15,7 +15,7 @@ Principles and laws live in `br4zz4:arrow-architecture` (without the plugin: `ar
 ```ruby
 # Gemfile
 gem "lucid-case", github: "br4zz4/lucid-case", tag: "v2.0.1"
-gem "lucid-tenancy", github: "br4zz4/lucid-tenancy", tag: "v0.4.0" # multi-tenant apps only
+gem "lucid-tenancy", github: "br4zz4/lucid-tenancy", tag: "v0.8.0" # multi-tenant apps only
 gem "solid_queue" # only when the project cannot take Cloud Tasks (see "Queue: Cloud Tasks by default")
 gem "solid_cache"
 # with RabbitMQ: gem "bunny" (publish) + gem "sneakers" (consume)
@@ -463,18 +463,18 @@ Reactions go through the relay as usual. Outbound webhooks (we POST to their end
 
 ## Multi-tenancy
 
-Schema per tenant (Postgres) through the `lucid-tenancy` gem (`github: "br4zz4/lucid-tenancy", tag: "v0.1.2"`). Never `acts_as_tenant`; never hand-rolled `search_path` wrappers (`SET search_path`, `Apartment`-style switchers).
+Schema per tenant (Postgres) through the `lucid-tenancy` gem (`github: "br4zz4/lucid-tenancy"`, pinned to a tag as in Setup). Never `acts_as_tenant`; never hand-rolled `search_path` wrappers (`SET search_path`, `Apartment`-style switchers).
 
 ```ruby
 Lucid::Tenancy.with(tenant: org) { Student.create!(...) }   # run inside a tenant, restores after
 Lucid::Tenancy.shared { Organization.find(id) }              # run in the shared (public) schema
 Lucid::Tenancy.set(tenant: org)                              # switch for the rest of the request/job
-Lucid::Tenancy.each { |tenant| ... }                         # iterate every tenant (batches, backfills)
+Organization.within_each! { |tenant| ... }                  # iterate the active tenants (batches, backfills)
 ```
 
 - Declare where a thing lives with `tenancy :tenant` or `tenancy :shared` in migrations, models and jobs; a migration without it fails. Tenant migrations carry no guards or wrappers (`table_exists?`, `in_*`, `for_all_tenants`).
-- Tenant tables come from the template schema, dumped to `db/schema_tenant.rb` and used to provision new tenants. After changing tenant migrations run `rake lucid:tenancy:dump`; CI runs `rake lucid:tenancy:check`. Pre-existing tenants: `rake lucid:tenancy:baseline`.
-- The middleware resolves the tenant at the port and Active Job carries it; outside a request (jobs without it, console, seeds, tasks) wrap code in `with`, `each` or `shared`. Never set the tenant inside a use case.
+- Tenant tables come from the template schema, dumped to `db/tenant_schema.rb` and used to provision new tenants. After changing tenant migrations run `rake lucid:tenancy:dump`; CI runs `rake lucid:tenancy:check`. Pre-existing tenants: `rake lucid:tenancy:baseline`.
+- The middleware resolves the tenant at the port and Active Job carries it; outside a request (jobs without it, console, seeds, tasks) wrap code in `with`, `within_each!` or `shared`. Never set the tenant inside a use case.
 - Isolation is the schema: never filter by `organization_id`/`tenant_id`.
 - Cached queries scope their key by tenant (see `Lucid::Case.configure` above).
 - Declare `tenancy :tenant|:shared` followed by a blank line. The gem ships the cop (`Lucid/Tenancy/BlankLineAfterDeclaration`, `require: lucid/tenancy/rubocop`); because `db/**` is usually excluded from the main rubocop config, run it as a second pass over `db/migrate` with a small `.rubocop_migrations.yml`, and make `lint.fix` run both. Never copy the cop into the app.
