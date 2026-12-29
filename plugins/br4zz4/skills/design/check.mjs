@@ -58,6 +58,9 @@ function audit() {
     }
     return { a: a / 255, grey: spread <= 12, hue, light: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, key: `${r},${g},${b}` };
   };
+  const luminance = (c) => c.key.split(",").map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
   const skip = (el) => el.closest('[data-check="ignore"], script, style, svg *');
   const visible = (el) => {
     const r = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -94,6 +97,10 @@ function audit() {
     const border = parseFloat(s.borderTopWidth) > 0 ? describe(s.borderTopColor) : null;
     if (border && border.a > 0.5) paints.push(["border", border]);
     if (ownText) paints.push(["text", describe(s.color)]);
+
+    if (ownText && !el.matches(":disabled, [aria-disabled=true]") && contrast(describe(s.webkitTextFillColor), bg.a > 0.5 ? bg : behind(el)) < 4.5) {
+      out.push(`unreadable text, contrast below 4.5 with its background: ${name(el)}`);
+    }
 
     for (const [what, c] of paints) {
       const white = c.light > 0.97, black = c.light < 0.08;
