@@ -1,7 +1,7 @@
 ---
 name: ci
 description: Use when creating or reviewing GitHub Actions files.
-version: 3.7.0
+version: 3.8.0
 ---
 
 # br4zz4:ci
@@ -102,6 +102,17 @@ Formato `<módulo> / <job>`: `core / check / test`, `gateway / build`, `checkout
 - token específico de stack.
 
 **Proibido afrouxar o lint** (ampliar allowlist, host ou regra) para fazer um consumidor passar: o consumidor se adapta, o lint não.
+
+### Job de teste do PR: menos de 60 segundos
+
+O job `test` do PR fecha em menos de 60 s, do início ao fim do job. Roda só testes unitários e, no máximo, integração; sistema, navegador e e2e ficam fora dele (`regression` e `e2e`, ou sob demanda).
+
+- Ao revisar um PR de CI, meça o job: custo fixo (containers, checkout, toolchain, banco, boot) separado do tempo de teste.
+- A seleção por diff precisa de teto de tempo. Suíte inteira como plano B do PR é bloqueante.
+- O log diz quantos arquivos de teste o teto deixou de fora.
+- Antes de dividir em mais jobs, confira a capacidade dos runners: shard demais troca tempo de teste por fila.
+
+O método está em `br4zz4:tdd`.
 
 ### Regras obrigatórias
 

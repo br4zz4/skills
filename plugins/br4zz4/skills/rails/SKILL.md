@@ -1,7 +1,7 @@
 ---
 name: rails
 description: Use when writing or reviewing Rails code. Applies Arrow Architecture (ports, core, bridges, platform) to Rails.
-version: 1.11.0
+version: 1.12.0
 ---
 
 # commons:rails
@@ -686,7 +686,7 @@ end
 
 The pipeline calls three hooks of the code side, each a `run/<name>` script (`br4zz4/pipelines`: `test` in the pull request, `regression` and `e2e` in the promote after a green staging deploy):
 
-- `run/test` — in a pull request it receives `BASE_SHA` (the merge-base) and runs only the tests the change touches; with `BASE_SHA` empty (main, dispatch) it runs everything. Map by convention (`app/x.rb` → `test/x_test.rb`) and run everything when the diff touches `Gemfile.lock`, `config/**`, `db/**`, `test/test_helper.rb`, `test/support/**`, `test/fixtures/**` or a `.rb` file without a test. `retest` stays a local watcher (`run/test.watch`); the smarter selection is tracked in br4zz4/pipelines#16.
+- `run/test` — in a pull request it receives `BASE_SHA` (the merge-base) and runs only the tests the change touches, unit first and integration at most, so that the job takes under 60 s (the test job rules in `br4zz4:tdd`); with `BASE_SHA` empty (main, dispatch) it runs everything. Map by convention (`app/x.rb` → `test/x_test.rb`). When the diff touches `Gemfile.lock`, `config/**`, `db/**`, `test/test_helper.rb`, `test/support/**`, `test/fixtures/**` or a `.rb` file without a test, fill the time budget with a sample of unit tests instead of running everything. `retest` stays a local watcher (`run/test.watch`); the smarter selection is tracked in br4zz4/pipelines#16.
 - `run/regression` — the whole suite and the slow tests (`bin/rails test:all`, system tests included), prepared exactly like `run/test`, with the `test` ward scopes.
 - `run/e2e` — real tests against the live staging release, with the `staging` ward scopes and `TARGET_URL`.
   - Tools: Capybara + Cuprite (Chrome over CDP, no chromedriver, no Node) in a `group :e2e` of the Gemfile, tests in `e2e/**/*_test.rb`, never in `test/`, so `bin/rails test` skips them.
