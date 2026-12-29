@@ -7,7 +7,8 @@
       "description": "Simplifies projects and makes them uniform: explicit arrows, four layers (ports, core, bridges, platform), and how to apply them in Rails.",
       "skills": [
         "arrow-architecture",
-        "rails"
+        "rails",
+        "lucid"
       ]
     },
     {
