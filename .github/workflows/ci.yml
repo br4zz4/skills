@@ -31,7 +31,7 @@ jobs:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -44,6 +44,6 @@ jobs:
         run: |
           npx -y skills@latest add "$GITHUB_REPOSITORY" --skill '*' -g -a opencode -y
       - name: listed on skills.sh
-        timeout-minutes: 10
+        timeout-minutes: 21
         run: |
           scripts/skills-sh-check.sh "$GITHUB_REPOSITORY"

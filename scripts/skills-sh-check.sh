@@ -3,7 +3,7 @@ set -u
 
 repo="${1:?usage: skills-sh-check.sh <owner/repo> [root]}"
 root="${2:-.}"
-attempts="${SKILLS_SH_ATTEMPTS:-20}"
+attempts="${SKILLS_SH_ATTEMPTS:-40}"
 delay="${SKILLS_SH_DELAY:-30}"
 url="https://skills.sh/$repo"
 
