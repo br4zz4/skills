@@ -81,5 +81,16 @@
         "tdd"
       ]
     }
+  ],
+  "hidden": [
+    "find-in-root",
+    "qwert-terminal-shortcut",
+    "code-review",
+    "codebase-design",
+    "domain-modeling",
+    "research",
+    "resolving-merge-conflicts",
+    "wizard",
+    "writing-for-agents"
   ]
 }
