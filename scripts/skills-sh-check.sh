@@ -3,7 +3,7 @@ set -u
 
 repo="${1:?usage: skills-sh-check.sh <owner/repo> [root]}"
 root="${2:-.}"
-attempts="${SKILLS_SH_ATTEMPTS:-10}"
+attempts="${SKILLS_SH_ATTEMPTS:-20}"
 delay="${SKILLS_SH_DELAY:-30}"
 url="https://skills.sh/$repo"
 
@@ -25,7 +25,7 @@ while :; do
     exit 0
   fi
 
-  echo "attempt $attempt/$attempts: missing [$(echo $missing)] hidden but listed [$(echo $leaked)]"
+  echo "attempt $attempt/$attempts: not on skills.sh yet [$(echo $missing)], hidden but still shown [$(echo $leaked)]"
   [ "$attempt" -ge "$attempts" ] && break
   attempt=$((attempt + 1))
   sleep "$delay"
