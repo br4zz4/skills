@@ -1,6 +1,6 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
-  "notGrouped": "top",
+  "notGrouped": "bottom",
   "groupings": [
     {
       "title": "Arrow Architecture",
