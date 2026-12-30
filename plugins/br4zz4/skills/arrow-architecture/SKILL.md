@@ -25,10 +25,10 @@ Each layer is a real folder. What defines it is the **knowledge the code holds**
 
 | Layer | Holds | Examples |
 |-------|-------|----------|
-| `ports` | our surface: routes, statuses, our queues | HTTP handlers, job entry points, queue consumers, serializers |
+| `ports` | our surface: routes, statuses, our queues | HTTP handlers, scheduled jobs, queue consumers, serializers |
 | `core` | the business: entities, use cases, facts | `Cart`, `Cart::Checkout`, `Event` |
 | `bridges` | outside parties' knowledge, both directions | payment API wrapper, mail delivery, webhook signature/parsing |
-| `platform` | cross-cutting transport machinery | event relay, generic handler, subscriptions map, dead letters |
+| `platform` | cross-cutting transport machinery, including how jobs are run | queue, scheduler, retries, event relay, generic handler (the reaction job), subscriptions map, dead letters |
 
 ## Dependency rules (no exceptions)
 
@@ -36,6 +36,7 @@ Each layer is a real folder. What defines it is the **knowledge the code holds**
 - core → bridges only, via the uniform contract `call(input) → Result(success | failure, data)`
 - platform → core (selects pending facts, runs subscribed use cases) and platform → bridges (external broadcast)
 - bridges know nobody; nobody knows platform (it wakes by cron/queue, not by user intent)
+- platform code never names a port: a scheduled job is listed in configuration and the scheduler runs whatever is there
 - Nothing in core mentions transport, protocols, or vendor payloads
 
 ## Placement rules
@@ -79,6 +80,22 @@ Checkout:
 ## Organization inside a layer
 
 Inside the core, entities sit in `models/` and actions in `cases/`, organized by business noun (`cases/cart/checkout`, `cases/payment/charge`). Technical folders organize files, never names: the action is `Cart::Checkout`, never `Cases::Cart::Checkout` — only business nouns appear in a name. Layer folders separate who may depend on whom. Subdomains stay flat until a cluster of nouns clearly forms a bigger context — only then add one namespace level.
+
+## Jobs
+
+The mechanism that runs a job (queue, scheduler, retries, failed jobs) is platform. Where the job itself lives depends on why it exists: **is it there because of a recorded event?**
+
+| Job | Layer | What it does |
+|-----|-------|--------------|
+| Scheduled (starts an action) | `ports` | like a controller called by the clock: takes its arguments and calls one use case |
+| Reaction (delivers an event) | `platform` | generic, holds no rule: looks up the subscriptions map and runs the reaction in the core |
+
+The core never enqueues a job: it records the event and platform delivers it. Platform never enqueues a scheduled job: when a reaction needs the same action, both jobs call the same use case.
+
+```text
+clock         → scheduled job (ports)   → Preview::Clean
+card.archived → reaction job (platform) → reaction (core) → Preview::Clean
+```
 
 ## Business semantics
 
