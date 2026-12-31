@@ -1,27 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="1140" height="690" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the fletching, core is the shaft, bridges is the head. Platform runs underneath.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the fletching, core is the shaft, bridges is the head. Platform runs underneath.">
 <style>
-text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f2328}
-.th{font-size:15px;font-weight:700}.ts{font-size:12px;fill:#444c56}
-.arr{fill:none;stroke:#444c56;stroke-width:1.5}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.name{font-size:22px;font-weight:700;fill:#ffffff;letter-spacing:2px}
+.role{font-size:15px;font-weight:600;fill:#1f2328}
+.item{font-size:13px;fill:#57606a}
+.flow{font-size:12px;fill:#57606a}
+.up{fill:none;stroke:#8c959f;stroke-width:1.5}
 </style>
-<defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444c56"/></marker></defs>
-<rect width="760" height="460" fill="#ffffff"/>
-<path d="M8 20H170L218 80V200L170 260H8L56 200V80Z" fill="#e3f0fd" stroke="#2f6fb3" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="218" y="80" width="330" height="120" fill="#dff5e1" stroke="#2e7d4f" stroke-width="1.5"/>
-<path d="M548 20L752 140L548 260Z" fill="#eeeff1" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<text class="th" x="66" y="48">PORTS</text><text class="ts" x="66" y="66">what comes in</text>
-<text class="ts" x="66" y="104">controllers</text><text class="ts" x="66" y="124">webhooks</text><text class="ts" x="66" y="144">consumers</text><text class="ts" x="66" y="164">serializers</text><text class="th" x="66" y="228">scheduled jobs</text>
-<text class="th" x="236" y="104">CORE</text><text class="ts" x="290" y="104">what we decide</text>
-<text class="ts" x="236" y="124">cases · models</text>
-<rect x="236" y="138" width="130" height="50" rx="6" fill="#c9efe6" stroke="#1f7a6b"/><text class="th" x="246" y="159">Event</text><text class="ts" x="246" y="178">order.placed</text>
-<rect x="400" y="138" width="130" height="50" rx="6" fill="#c9efe6" stroke="#1f7a6b"/><text class="th" x="410" y="159">Reaction</text><text class="ts" x="410" y="178">OnPlaced</text>
-<text class="th" x="562" y="96">BRIDGES</text><text class="ts" x="562" y="114">what goes out</text>
-<text class="ts" x="562" y="144">payment</text><text class="ts" x="562" y="162">mail</text><text class="ts" x="562" y="180">broker</text>
-<rect x="8" y="330" width="744" height="80" rx="8" fill="#fdf0cc" stroke="#a8761a" stroke-width="1.5"/>
-<text class="th" x="22" y="358">PLATFORM: the base, runs things</text><text class="ts" x="22" y="380">scheduler · queue · relay · subscriptions</text><text class="ts" x="22" y="398">retries · failed jobs · tool configuration</text>
-<g class="arr"><path stroke-dasharray="5 4" d="M90 330V264" marker-end="url(#c)"/><path d="M300 330V190" marker-end="url(#c)"/><path d="M465 330V190" marker-end="url(#c)"/><path d="M640 330V210" marker-end="url(#c)"/><path stroke-dasharray="5 4" d="M8 436H40"/></g>
-<text class="ts" x="100" y="290">triggers</text><text class="ts" x="100" y="308">on time</text>
-<text class="ts" x="292" y="272" text-anchor="end">1. reads</text><text class="ts" x="473" y="272">2. runs in a job</text>
-<text class="ts" x="648" y="272">external</text><text class="ts" x="648" y="290">broadcast</text>
-<text class="ts" x="50" y="440">at run time only, by configuration: platform code never names the job</text>
+<defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
+<rect width="960" height="540" fill="#ffffff"/>
+
+<text class="role" x="40" y="40">what comes in</text><text class="item" x="40" y="62">controllers · webhooks · consumers</text><text class="item" x="40" y="81">serializers · scheduled jobs</text>
+<text class="role" x="480" y="40" text-anchor="middle">what we decide</text><text class="item" x="480" y="62" text-anchor="middle">cases: entry point → steps</text><text class="item" x="480" y="81" text-anchor="middle">models · events · reactions</text>
+<text class="role" x="920" y="40" text-anchor="end">what goes out</text><text class="item" x="920" y="62" text-anchor="end">payment · mail · broker</text>
+
+<rect x="232" y="188" width="508" height="64" fill="#2e7d4f"/>
+<path d="M40 130H188L262 188V252L188 310H40L104 220Z" fill="#2f6fb3"/>
+<path d="M688 120L924 220L688 320L732 220Z" fill="#3d4654"/>
+<g fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="3"><path d="M58 130L122 220L58 310"/><path d="M80 130L144 220L80 310"/></g>
+<text class="name" x="194" y="228" text-anchor="middle">PORTS</text>
+<text class="name" x="480" y="228" text-anchor="middle">CORE</text>
+<text class="name" x="792" y="227" text-anchor="middle" style="font-size:18px;letter-spacing:1px">BRIDGES</text>
+
+<g class="up"><path stroke-dasharray="5 4" d="M130 418V316" marker-end="url(#c)"/><path d="M380 418V258" marker-end="url(#c)"/><path d="M580 418V258" marker-end="url(#c)"/><path d="M766 418V294" marker-end="url(#c)"/></g>
+<text class="flow" x="142" y="366">triggers scheduled jobs</text>
+<text class="flow" x="392" y="342">1. reads the event</text><text class="flow" x="392" y="360">order.placed</text>
+<text class="flow" x="592" y="342">2. runs the reaction</text><text class="flow" x="592" y="360">OnPlaced, in a job</text>
+<text class="flow" x="778" y="366">external broadcast</text>
+
+<rect x="40" y="424" width="884" height="66" rx="33" fill="#b7791f"/>
+<text class="name" x="72" y="465">PLATFORM</text>
+<text x="892" y="452" text-anchor="end" font-size="13" fill="#ffffff">scheduler · queue · relay · subscriptions</text>
+<text x="892" y="473" text-anchor="end" font-size="13" fill="#ffffff">retries · failed jobs · tool configuration</text>
+
+<path class="up" stroke-dasharray="5 4" d="M40 517H72"/><text class="flow" x="82" y="521">at run time only, by configuration: platform code never names the job</text>
 </svg>
