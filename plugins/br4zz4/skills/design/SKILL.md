@@ -146,6 +146,37 @@ When creating or extending one, pick components from [components.md](components.
 3. Define the foundations before the components: colour, type, spacing, radius, border, shadow, icons, motion. Store them as [design tokens](https://www.designtokens.org/tr/2025.10/).
 4. For each chosen component record variants, sizes, states (hover, focus, disabled, loading, error, empty, as they apply), narrow screen behaviour, and when to use it.
 
+### Files in the repository
+
+The design system and the example screens are siblings. A path the project already configures wins.
+
+```
+docs/design/
+  ds/                         the design system
+    README.md  index.html
+    tokens/  fonts/  icons/  base/
+    components/
+      atoms/<name>/
+      molecules/<name>/
+      organisms/<name>/
+  examples/<screen-type>.html one model per screen type
+```
+
+Levels follow [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/): atom (cannot be split: button, field, icon), molecule (a few atoms with one job: search field, card), organism (a whole block of the screen: header, table). Every component has one.
+
+Each component folder:
+
+| File | Holds |
+|---|---|
+| `<name>.html` | the component alone, default state: no title, no explanation, no sample list |
+| `states/<state>.html` | the component alone in that state (hover, disabled, error) |
+| `<name>.css`, `<name>.js` | its style, and behaviour only if it has any |
+| `doc.html` | the documentation page: shows the files above, never a copy of their markup |
+
+A bigger component and an example screen use the smaller component's files, not a copy. To compare an implementation with the design system, read `<name>.html` and `states/`, not `doc.html`.
+
+Example screens are not the design system. They show how components go together: follow their structure and components, never their texts or data, which are invented.
+
 References: [The Component Gallery](https://component.gallery/components/) compares each component across design systems; [GOV.UK Design System](https://design-system.service.gov.uk/) shows how to separate styles, components and patterns, with usage guidance; [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) defines keyboard and screen reader behaviour.
 
 ## Check before showing
