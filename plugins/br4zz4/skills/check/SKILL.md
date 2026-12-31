@@ -1,7 +1,7 @@
 ---
 name: check
 description: Use when asked to review or check code against project rules.
-version: 2.2.0
+version: 2.3.0
 ---
 
 # br4zz4:check
@@ -53,6 +53,7 @@ Evaluate each changed file against the loaded rules. Focus on:
 
 - Code quality and size limits
 - Style and naming conventions
+- **HARD RULE, English and no explanatory comments:** any identifier, test description or comment not in English, and any explanatory comment, is blocking (`br4zz4:patterns` § Hard rules)
 - Fixed values: magic numbers, loose regexes, repeated status or key strings and large texts in the code, against `br4zz4:patterns` § Fixed values (and `br4zz4:rails` § Fixed values and configuration for Rails)
 - Architecture and layer boundaries
 - Documentation requirements
