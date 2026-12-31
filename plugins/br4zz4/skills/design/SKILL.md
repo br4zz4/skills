@@ -105,6 +105,38 @@ These apply to what the change adds or alters, in wireframe and high fidelity, a
 - A correction from the person applies to every similar place, not only to the one they pointed at.
 - When the screen shows something that must run for real (a build, a preview of a branch), say what in the prototype is simulated and write down what has to run.
 
+## Proportion, standard and hierarchy
+
+Everything you draw or change is proportional, standard and ranked. These apply to wireframe and high fidelity, at every width.
+
+**Standard first**
+- Before sizing anything, find the closest component the product already has and copy its height, padding, gap, radius, icon size, type and states. Name it next to the deliverable.
+- The design system's own scale wins. Use the Fibonacci scale below only for what it leaves open.
+- Same role, same size: controls in one group share height, radius and icon size. A new value needs a reason you can state.
+
+**Fibonacci scale**
+- Spacing, padding and gaps: 2, 3, 5, 8, 13, 21, 34, 55px.
+- Control and bar heights: 34px on pointer screens, 55px for a large main action. Touch targets stay at 44px or more, even off the scale.
+- Radii: 3, 5, 8, 13px. A nested radius is the outer radius minus the padding between them.
+- Text: 13px body and 21px title; 11px for captions. Never shrink below the product's smallest text to make something fit.
+- Related widths: neighbours of different rank sit about 1:1.6 apart (55/89, 89/144), 1:2 or 1:3 when the gap in rank is large.
+
+**Hierarchy**
+- Before drawing, rank the parts: primary (what the person came to do), secondary (changes the context of the primary) and support (window and view controls). Write the ranking down.
+- The rank must show without reading: the primary gets the most width or weight, secondary is clearly smaller, support is the smallest and quietest. Two parts of different rank never look the same.
+- One primary per block. When all stand out, none does.
+- Separate groups with more space than inside them (13px between groups, 3 or 5px within), adding a divider when a bar or row has three or more groups.
+- A control with two lines puts the current value on top and, smaller, what it is and the position below ("3/5 items"). Controls that open a list show the same caret.
+
+**Floating chrome**
+- A floating bar, legend or tool never covers content: the content area ends above it, on narrow screens too.
+- Explanatory text over a screen can be collapsed by the person and brought back from the same place.
+- Size it by its role: it is support, so it stays compact next to the content it controls.
+
+**Check it**
+- Squint at the screenshot: the order you see first, second and third matches the ranking.
+- List every height, gap, radius and width you introduced; each comes from the product, the scale or a stated reason.
+
 ## Design system
 
 When creating or extending one, pick components from [components.md](components.md). The product's existing design system comes first.
@@ -131,7 +163,7 @@ It runs at 1280px and 390px and fails on horizontal scroll, cut controls, a cont
 Compare deliverable and reference at each width, side by side or overlaid.
 
 - Against a wireframe: structure, order, size, position and edges. Style is not a finding.
-- In both: every rule of "Consistency and UX".
+- In both: every rule of "Consistency and UX" and of "Proportion, standard and hierarchy".
 - Against high fidelity: everything. Any difference is a finding.
 - Each finding names the element, the width, the expected value, the found value and the source.
 - If you could not measure something, say so. Never report it as matching.
