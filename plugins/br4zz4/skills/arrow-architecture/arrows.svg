@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 710" width="1200" height="710" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the tail, core is the body, bridges is the tip. Platform runs underneath.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 605" width="1200" height="605" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the tail, core is the body, bridges is the tip. Platform runs underneath.">
 <style>
 text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .name{font-size:26px;font-weight:800;letter-spacing:3px}
@@ -8,7 +8,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .act{font-size:17px;font-weight:700;fill:#1f2328}
 .sub{font-size:14px;fill:#1f2328}
 </style>
-<rect width="1200" height="710" fill="#ffffff"/>
+<rect width="1200" height="605" fill="#ffffff"/>
 <g text-anchor="middle"><rect x="155" y="18" width="184" height="30" rx="15" fill="#7c3aed"/><text class="stage" x="248" y="38" fill="#ffffff">TAIL · INPUT</text><text class="role" x="247" y="80">what comes in</text><text class="item" x="247" y="106">controllers · webhooks · consumers · scheduled jobs</text></g>
 <g text-anchor="middle"><rect x="520" y="18" width="184" height="30" rx="15" fill="#a3e635"/><text class="stage" x="613" y="38" fill="#1f2328">BODY · DECISION</text><text class="role" x="612" y="80">what we decide</text><text class="item" x="612" y="106">use cases · models · events · reactions</text></g>
 <g text-anchor="middle"><rect x="907" y="18" width="184" height="30" rx="15" fill="#ec4899"/><text class="stage" x="1000" y="38" fill="#ffffff">TIP · OUTPUT</text><text class="role" x="999" y="80">what goes out</text><text class="item" x="999" y="106">payment · mail · broker</text></g>
@@ -22,14 +22,4 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <text class="name" x="612" y="315" fill="#1f2328" style="font-size:46px">CORE</text>
 <text class="name" x="984" y="308" fill="#ffffff" style="font-size:21px">BRIDGES</text>
 </g>
-<rect x="60" y="500" width="1080" height="180" rx="22" fill="#ffe100"/>
-<path d="M231 501L247 484L263 501Z" fill="#ffe100"/>
-<g text-anchor="middle"><text class="act" x="247" y="542">runs scheduled jobs</text><text class="sub" x="247" y="566">on time, named in configuration</text></g>
-<path d="M596 501L612 484L628 501Z" fill="#ffe100"/>
-<g text-anchor="middle"><text class="act" x="612" y="542">reads events, runs reactions</text><text class="sub" x="612" y="566">after the change is saved</text></g>
-<path d="M983 501L999 484L1015 501Z" fill="#ffe100"/>
-<g text-anchor="middle"><text class="act" x="999" y="542">broadcasts outside</text><text class="sub" x="999" y="566">when others need to know</text></g>
-<path d="M96 594H1104" stroke="#1f2328" stroke-opacity=".18" stroke-width="1.5"/>
-<text class="name" x="600" y="635" text-anchor="middle" fill="#1f2328">PLATFORM</text>
-<text class="sub" x="600" y="661" text-anchor="middle">execution: scheduler · queue · relay · subscriptions · retries · failed jobs · tool configuration</text>
-</svg>
+<rect x="60" y="505" width="1080" height="70" rx="35" fill="#ffe100"/><text class="name" x="104" y="550" fill="#1f2328">PLATFORM</text><text class="sub" x="1096" y="546" text-anchor="end">scheduler · queue · relay · subscriptions · retries · tool configuration</text></svg>
