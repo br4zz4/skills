@@ -30,6 +30,12 @@ Each layer is a real folder. What defines it is the **knowledge the code holds**
 | `bridges` | outside parties' knowledge, both directions | payment API wrapper, mail delivery, webhook signature/parsing |
 | `platform` | cross-cutting transport machinery, including how jobs are run | queue, scheduler, retries, event relay, generic handler (the reaction job), subscriptions map, dead letters |
 
+![The four layers: ports calls core, core calls bridges, platform underneath](arrows.svg)
+
+- **Top row, the request:** ports receives what comes in and calls one use case in the core; the core decides and calls bridges for what goes out.
+- **Base, platform:** no request passes through it. It triggers scheduled jobs when due, reads the events the core recorded, runs each reaction in a job and, when an event has an external audience, sends it out through a bridge.
+- **Solid arrows** are dependencies in code. The **dashed** one exists only at run time: configuration names the scheduled job, platform code does not.
+
 ## Dependency rules (no exceptions)
 
 - ports → core only
@@ -93,9 +99,11 @@ The mechanism that runs a job (queue, scheduler, retries, failed jobs) is platfo
 The core never enqueues a job: it records the event and platform delivers it. Platform never enqueues a scheduled job: when a reaction needs the same action, both jobs call the same use case.
 
 ```text
-clock         → scheduled job (ports)   → Preview::Clean
-card.archived → reaction job (platform) → reaction (core) → Preview::Clean
+clock        → scheduled job (ports)   → Report::Refresh
+order.placed → reaction job (platform) → reaction (core) → Report::Refresh
 ```
+
+The configuration of the tool that runs jobs or carries events (queue adapter, scheduler, broker consumers) lives in platform, so swapping tools does not touch core or ports. The list of what runs when names jobs in ports, so it lives in the project's configuration folder, outside the layers. Examples with GoodJob, Sidekiq, Solid Queue and RabbitMQ: [JOBS.md](JOBS.md).
 
 ## Business semantics
 
