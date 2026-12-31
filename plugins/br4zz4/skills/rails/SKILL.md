@@ -1,7 +1,7 @@
 ---
 name: rails
 description: Use when writing or reviewing Rails code. Applies Arrow Architecture (ports, core, bridges, platform) to Rails.
-version: 1.13.0
+version: 1.14.0
 ---
 
 # commons:rails
@@ -139,6 +139,37 @@ app/
 ```
 
 `rails generate` still writes to the default folders — create files by hand in the right layer.
+
+## Classes and modules — compact style
+
+Never nest `module`/`class` blocks only to namespace. Write the full name in one line:
+
+```ruby
+# BAD
+module CardLinks
+  class Change
+  end
+end
+
+# GOOD
+class CardLinks::Change
+end
+```
+
+This covers every Ruby file of the app, tests included, and applies to modules too (`module Events::Relay`). A `module CardLinks` that defines the namespace itself, with its own methods or constants, is not nesting.
+
+Compact style changes constant lookup: inside `class CardLinks::Change`, a sibling is not found by its short name, so write `CardLinks::Link`, not `Link`. Outside Zeitwerk autoload (`lib/` gems, plain scripts), require the parent before the compact definition.
+
+**Lint it.** The project's RuboCop config must enforce this. When it does not, add it in the same change (`rubocop-rails-omakase` leaves the cop off, so `Enabled: true` is needed):
+
+```yaml
+# .rubocop.yml
+Style/ClassAndModuleChildren:
+  Enabled: true
+  EnforcedStyle: compact
+```
+
+A module with its own RuboCop config needs the rule there too. Fix existing files with `rubocop -A --only Style/ClassAndModuleChildren` (the autocorrect is unsafe because of the lookup change): review the short constant names in the diff and run the tests.
 
 ## Ports
 
@@ -753,6 +784,7 @@ The pipeline forbids the Autofix to edit `run/`, `ci/` and `e2e/`, so the hooks 
 ## Review checklist
 
 - Would a PM understand the file tree?
+- Any nested `module`/`class` used only to namespace, or RuboCop not enforcing `Style/ClassAndModuleChildren: compact`?
 - Does every test show in its arrange what the result depends on, with no hidden `setup` data or random fixtures?
 - Does `run/test` use `BASE_SHA`, and do `run/regression` and `run/e2e` exist, with the e2e tests in `e2e/` and no database access?
 - Any internal name as a string where a symbol or enum fits, or a value that varies written in a `.rb` config file instead of YAML or ENV?
