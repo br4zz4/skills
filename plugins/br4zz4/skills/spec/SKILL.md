@@ -1,7 +1,7 @@
 ---
 name: spec
 description: Use when the user asks to spec, plan, or document a change — the spec includes the implementation plan (tasks) and ends with a checkable checklist.
-version: 5.4.1
+version: 5.5.0
 ---
 
 # br4zz4:spec
@@ -152,7 +152,7 @@ Lista com o passo a passo para executar a spec — AQUI vai todo o detalhamento:
 
 - tasks na ordem de execução, cada uma com **arquivos** afetados (paths exatos), **o que entrega** (uma responsabilidade por task) e **como validar** (comando exato de teste/build)
 - task de código segue TDD: teste primeiro, depois implementação mínima
-- **feature flag decidida**: toda spec responde "isto entra atrás de flag?". Mudança que troca ou liga uma área inteira (painel, fluxo de cobrança, auth) entra atrás de uma flag (Flipper) com ator definido, e o **último PR da sequência remove a flag**, o código antigo e as rakes de apoio. Spec sem flag declara o motivo ("mudança aditiva, invisível até ser usada")
+- **feature flag decidida**: toda spec responde "isto entra atrás de flag?" conforme `br4zz4:feature-flag`, com o bloco `Flag:` daquela skill (nome, estado desligado, quando liga e quando sai) ou o motivo de não ter. Mudança grande entra atrás de flag, e a remoção dela já fica planejada
 - **telas criadas ou editadas** listadas com a rota de cada uma (ou "sem telas"), para o ping em staging
 - **staging = merge na main:** o deploy em staging acontece ao mergear na `main` (a CI sobe a partir dela). A spec não prevê deploy manual; o passo de staging só ocorre depois da integração na main e o ping valida o resultado
 - **sem placeholders**: nada de "TBD", "TODO" ou descrever sem mostrar como

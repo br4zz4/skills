@@ -15,6 +15,7 @@
       "description": "Plan a change in a spec, then write the code with clear architecture and patterns.",
       "skills": [
         "spec",
+        "feature-flag",
         "architecture",
         "patterns",
         "structure",
