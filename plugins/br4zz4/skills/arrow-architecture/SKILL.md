@@ -34,7 +34,7 @@ Each layer is a real folder. What defines it is the **knowledge the code holds**
 
 - **The arrow, the request:** it points the way a request goes. Ports (the tail, input) receives what comes in and calls one use case in the core (the body, decision); the core decides and calls bridges (the tip, output) for what goes out.
 - **Base, platform (execution):** no request passes through it. It triggers scheduled jobs when due, reads the events the core recorded, runs each reaction in a job and, when an event has an external audience, sends it out through a bridge.
-- **Solid arrows** are dependencies in code. The **dashed** one exists only at run time: configuration names the scheduled job, platform code does not.
+- **Run time only:** configuration names the scheduled job that platform runs; platform code never does.
 
 ## Dependency rules (no exceptions)
 
