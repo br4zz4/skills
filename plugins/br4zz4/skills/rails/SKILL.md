@@ -103,7 +103,7 @@ Rails.configuration.x.checkout.retry_limit
 - ENV is for what the deploy injects. It never has a default in code (see "Environment variables — never default").
 - Secrets never go in YAML: they belong in Rails credentials or ward (`br4zz4:credentials`).
 - Large fixed text, such as AI instructions, goes in its own YAML file per subject (`config/prompts/<subject>.yml`, read with `config_for("prompts/<subject>")`), not in a constant or a database row.
-- Screen text goes in `config/locales`.
+- Text shown to people goes in `config/locales` (see "I18n — always").
 
 ## Folder layout
 
@@ -170,6 +170,30 @@ Style/ClassAndModuleChildren:
 ```
 
 A module with its own RuboCop config needs the rule there too. Fix existing files with `rubocop -A --only Style/ClassAndModuleChildren` (the autocorrect is unsafe because of the lookup change): review the short constant names in the diff and run the tests.
+
+## I18n — always
+
+Every text a person reads goes through I18n, even in a single-language app: views, components, flash and redirect notices, validation and failure messages, mail subjects and bodies, notifications and JavaScript-rendered text (passed in from the view). Logs and messages only developers see stay plain.
+
+```ruby
+# BAD
+redirect_to carts_path, notice: "Order placed"
+
+# GOOD — lazy lookup in controllers and views: carts.create.success
+redirect_to carts_path, notice: t(".success")
+```
+
+Attribute and model names come from `activerecord.*` keys; dates and money use `l` and `number_to_currency`. Never build a sentence by concatenating translations: use one key with interpolation, and `count:` for plurals.
+
+**Lint it.** When the project does not enforce it yet, add it in the same change. RuboCop covers Ruby:
+
+```yaml
+# .rubocop.yml
+Rails/I18nLocaleTexts:
+  Enabled: true
+```
+
+That cop does not read templates: for ERB, enable the `HardCodedString` linter of `erb_lint` and run it with the project's lint command. Set `config.i18n.raise_on_missing_translations = true` in development and test so a missing key fails.
 
 ## Ports
 
@@ -784,6 +808,7 @@ The pipeline forbids the Autofix to edit `run/`, `ci/` and `e2e/`, so the hooks 
 ## Review checklist
 
 - Would a PM understand the file tree?
+- Any text a person reads written in the code instead of going through I18n?
 - Any nested `module`/`class` used only to namespace, or RuboCop not enforcing `Style/ClassAndModuleChildren: compact`?
 - Does every test show in its arrange what the result depends on, with no hidden `setup` data or random fixtures?
 - Does `run/test` use `BASE_SHA`, and do `run/regression` and `run/e2e` exist, with the e2e tests in `e2e/` and no database access?
