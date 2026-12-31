@@ -15,15 +15,15 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <text class="stage" x="480" y="24" text-anchor="middle" fill="#4d7c0f">BODY</text><text class="role" x="480" y="46" text-anchor="middle">what we decide</text><text class="item" x="480" y="68" text-anchor="middle">cases: entry point → steps</text><text class="item" x="480" y="87" text-anchor="middle">models · events · reactions</text>
 <text class="stage" x="920" y="24" text-anchor="end" fill="#db2777">TIP</text><text class="role" x="920" y="46" text-anchor="end">what goes out</text><text class="item" x="920" y="68" text-anchor="end">payment · mail · broker</text>
 
-<rect x="232" y="188" width="508" height="64" fill="#a3e635"/>
-<path d="M40 130H188L262 188V252L188 310H40L104 220Z" fill="#7c3aed"/>
-<path d="M688 120L924 220L688 320L732 220Z" fill="#ec4899"/>
+<rect x="232" y="154" width="508" height="132" fill="#a3e635"/>
+<path d="M40 130H188L262 154V286L188 310H40L104 220Z" fill="#7c3aed"/>
+<path d="M688 112L924 220L688 328L732 220Z" fill="#ec4899"/>
 <g fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="3"><path d="M58 130L122 220L58 310"/><path d="M80 130L144 220L80 310"/></g>
 <text class="name" x="194" y="228" text-anchor="middle">PORTS</text>
-<text class="name" x="480" y="228" text-anchor="middle" style="fill:#1f2328">CORE</text>
+<text class="name" x="480" y="230" text-anchor="middle" style="fill:#1f2328;font-size:30px">CORE</text>
 <text class="name" x="792" y="227" text-anchor="middle" style="font-size:18px;letter-spacing:1px">BRIDGES</text>
 
-<g class="up"><path stroke-dasharray="5 4" d="M130 418V316" marker-end="url(#c)"/><path d="M380 418V258" marker-end="url(#c)"/><path d="M580 418V258" marker-end="url(#c)"/><path d="M766 418V294" marker-end="url(#c)"/></g>
+<g class="up"><path stroke-dasharray="5 4" d="M130 418V316" marker-end="url(#c)"/><path d="M380 418V292" marker-end="url(#c)"/><path d="M580 418V292" marker-end="url(#c)"/><path d="M766 418V300" marker-end="url(#c)"/></g>
 <text class="flow" x="142" y="366">triggers scheduled jobs</text>
 <text class="flow" x="392" y="342">1. reads the event</text><text class="flow" x="392" y="360">order.placed</text>
 <text class="flow" x="592" y="342">2. runs the reaction</text><text class="flow" x="592" y="360">OnPlaced, in a job</text>
