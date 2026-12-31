@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the tail, core is the body, bridges is the tip. Platform runs underneath.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the tail, core is the body, bridges is the tip. Platform runs underneath.">
 <style>
 text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .stage{font-size:15px;font-weight:700;letter-spacing:3px}
@@ -9,7 +9,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .up{fill:none;stroke:#f97316;stroke-width:2.5;stroke-linecap:round}
 </style>
 <defs><marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f97316"/></marker></defs>
-<rect width="1200" height="650" fill="#ffffff"/>
+<rect width="1200" height="690" fill="#ffffff"/>
 
 <g text-anchor="middle">
 <text class="stage" x="240" y="34" fill="#7c3aed">TAIL · INPUT</text><text class="role" x="240" y="63">what comes in</text><text class="item" x="240" y="88">controllers · webhooks · consumers</text><text class="item" x="240" y="108">serializers · scheduled jobs</text>
@@ -18,26 +18,26 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 </g>
 
 <g stroke-width="6" stroke-linejoin="round">
-<path d="M60 150H240L381 280L240 410H60L145 280Z" fill="#7c3aed" stroke="#7c3aed"/>
-<path d="M308 196H820L875 280L820 364H308L399 280Z" fill="#a3e635" stroke="#a3e635"/>
-<path d="M792 124L1140 280L792 436L893 280Z" fill="#ec4899" stroke="#ec4899"/>
+<path d="M60 160H230L382 300L230 440H60L151 300Z" fill="#7c3aed" stroke="#7c3aed"/>
+<path d="M283 192H805L875 300L805 408H283L400 300Z" fill="#a3e635" stroke="#a3e635"/>
+<path d="M782 130L1140 300L782 470L893 300Z" fill="#ec4899" stroke="#ec4899"/>
 </g>
 <g text-anchor="middle">
-<text class="name" x="240" y="289" fill="#ffffff">PORTS</text>
-<text class="name" x="612" y="293" fill="#1f2328" style="font-size:40px">CORE</text>
-<text class="name" x="984" y="288" fill="#ffffff" style="font-size:21px">BRIDGES</text>
+<text class="name" x="240" y="309" fill="#ffffff">PORTS</text>
+<text class="name" x="612" y="315" fill="#1f2328" style="font-size:46px">CORE</text>
+<text class="name" x="984" y="308" fill="#ffffff" style="font-size:21px">BRIDGES</text>
 </g>
 
-<g class="up"><path stroke-dasharray="6 6" d="M150 512V424" marker-end="url(#c)"/><path d="M470 512V378" marker-end="url(#c)"/><path d="M690 512V378" marker-end="url(#c)"/><path d="M900 512V402" marker-end="url(#c)"/></g>
-<text class="flow" x="164" y="462">triggers scheduled jobs</text>
-<text class="flow" x="484" y="462">1. reads the event</text><text class="flow" x="484" y="482">order.placed</text>
-<text class="flow" x="704" y="462">2. runs the reaction</text><text class="flow" x="704" y="482">OnPlaced, in a job</text>
-<text class="flow" x="914" y="462">external broadcast</text>
+<g class="up"><path stroke-dasharray="6 6" d="M150 552V454" marker-end="url(#c)"/><path d="M470 552V422" marker-end="url(#c)"/><path d="M690 552V422" marker-end="url(#c)"/><path d="M900 552V428" marker-end="url(#c)"/></g>
+<text class="flow" x="164" y="502">triggers scheduled jobs</text>
+<text class="flow" x="484" y="502">1. reads the event</text><text class="flow" x="484" y="522">order.placed</text>
+<text class="flow" x="704" y="502">2. runs the reaction</text><text class="flow" x="704" y="522">OnPlaced, in a job</text>
+<text class="flow" x="914" y="502">external broadcast</text>
 
-<rect x="60" y="520" width="1080" height="76" rx="38" fill="#ffe100"/>
-<text class="name" x="100" y="567" fill="#1f2328">PLATFORM</text>
-<text class="stage" x="292" y="564" fill="#1f2328">· EXECUTION</text>
-<g text-anchor="end" fill="#1f2328" font-size="15"><text x="1100" y="552">scheduler · queue · relay · subscriptions</text><text x="1100" y="576">retries · failed jobs · tool configuration</text></g>
+<rect x="60" y="560" width="1080" height="76" rx="38" fill="#ffe100"/>
+<text class="name" x="100" y="607" fill="#1f2328">PLATFORM</text>
+<text class="stage" x="292" y="604" fill="#1f2328">· EXECUTION</text>
+<g text-anchor="end" fill="#1f2328" font-size="15"><text x="1100" y="592">scheduler · queue · relay · subscriptions</text><text x="1100" y="616">retries · failed jobs · tool configuration</text></g>
 
-<path class="up" stroke-dasharray="6 6" d="M62 628H96"/><text class="flow" x="108" y="633">at run time only, by configuration: platform code never names the job</text>
+<path class="up" stroke-dasharray="6 6" d="M62 668H96"/><text class="flow" x="108" y="673">at run time only, by configuration: platform code never names the job</text>
 </svg>
