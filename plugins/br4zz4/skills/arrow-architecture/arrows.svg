@@ -12,18 +12,18 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <rect width="1200" height="690" fill="#ffffff"/>
 
 <g text-anchor="middle">
-<text class="stage" x="240" y="34" fill="#7c3aed">TAIL · INPUT</text><text class="role" x="240" y="63">what comes in</text><text class="item" x="240" y="88">controllers · webhooks · consumers</text><text class="item" x="240" y="108">serializers · scheduled jobs</text>
+<text class="stage" x="247" y="34" fill="#7c3aed">TAIL · INPUT</text><text class="role" x="247" y="63">what comes in</text><text class="item" x="247" y="88">controllers · webhooks · consumers</text><text class="item" x="247" y="108">serializers · scheduled jobs</text>
 <text class="stage" x="612" y="34" fill="#4d7c0f">BODY · DECISION</text><text class="role" x="612" y="63">what we decide</text><text class="item" x="612" y="88">cases: entry point → steps</text><text class="item" x="612" y="108">models · events · reactions</text>
 <text class="stage" x="984" y="34" fill="#db2777">TIP · OUTPUT</text><text class="role" x="984" y="63">what goes out</text><text class="item" x="984" y="88">payment · mail · broker</text>
 </g>
 
 <g stroke-width="6" stroke-linejoin="round">
-<path d="M60 160H230L382 300L230 440H60L151 300Z" fill="#7c3aed" stroke="#7c3aed"/>
-<path d="M283 192H805L875 300L805 408H283L400 300Z" fill="#a3e635" stroke="#a3e635"/>
+<path d="M60 160H285L376 300L285 440H60L151 300Z" fill="#7c3aed" stroke="#7c3aed"/>
+<path d="M324 192H805L875 300L805 408H324L394 300Z" fill="#a3e635" stroke="#a3e635"/>
 <path d="M782 130L1140 300L782 470L893 300Z" fill="#ec4899" stroke="#ec4899"/>
 </g>
 <g text-anchor="middle">
-<text class="name" x="240" y="309" fill="#ffffff">PORTS</text>
+<text class="name" x="247" y="309" fill="#ffffff">PORTS</text>
 <text class="name" x="612" y="315" fill="#1f2328" style="font-size:46px">CORE</text>
 <text class="name" x="984" y="308" fill="#ffffff" style="font-size:21px">BRIDGES</text>
 </g>
