@@ -125,14 +125,14 @@ app/
     mailers/order_confirmation.rb
     rabbit/publish.rb    # broker protocol (AMQP)
     webhooks/deliver.rb  # outbound webhook to partners
-  platform/              # transport machinery the gem does not cover
+  platform/              # transport machinery the gem does not cover, including how jobs run
     cloud_tasks/         # queue adapter and the worker endpoint's plumbing
     relay_pending_events_job.rb  # scheduled sweep: Lucid::Case::Events.relay_pending
   ports/                 # our surface
     controllers/checkouts_controller.rb
     controllers/webhooks/hotmart_controller.rb
     reflexes/
-    jobs/
+    jobs/                # scheduled jobs; reaction jobs are not here
     channels/
     consumers/order_events_consumer.rb
     serializers/order_serializer.rb
@@ -172,7 +172,7 @@ class CheckoutsController < ApplicationController
 end
 ```
 
-Serializers are ports (they translate core → HTTP shape), not libs. Jobs and consumers follow the same shape: deserialize, call one use case, translate the result to the transport's vocabulary (retry/ack/requeue). Plain CRUD follows the same law: `Period::Create`, `Period::Update` and `Period::Destroy` are cases, never `@period.save` in a controller — the case is what records events and logs.
+Serializers are ports (they translate core → HTTP shape), not libs. Scheduled jobs and consumers follow the same shape: deserialize, call one use case, translate the result to the transport's vocabulary (retry/ack/requeue). Plain CRUD follows the same law: `Period::Create`, `Period::Update` and `Period::Destroy` are cases, never `@period.save` in a controller — the case is what records events and logs.
 
 **Exception — framework controllers.** Devise controllers (`users/sessions`, `users/omniauth_callbacks`) are ports that are only moved: they authenticate through Devise/Warden and do not call a case. Wrapping them saves almost nothing on a future auth swap (routes, model, Warden, helpers, views and mailers change anyway) and has to be kept in sync with every Devise upgrade. If login auditing becomes a requirement, decide it in its own ADR.
 
