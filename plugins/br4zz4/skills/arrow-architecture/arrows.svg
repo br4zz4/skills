@@ -1,22 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the tail, core is the body, bridges is the tip. Platform runs underneath.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="The layers drawn as one arrow flying to the right: ports is the tail, core is the body, bridges is the tip. Platform runs underneath.">
 <style>
 text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.stage{font-size:15px;font-weight:700;letter-spacing:3px}
-.role{font-size:19px;font-weight:600;fill:#1f2328}
-.item{font-size:15px;fill:#57606a}
 .name{font-size:26px;font-weight:800;letter-spacing:3px}
-.flow{font-size:14px;fill:#57606a}
+.stage{font-size:13px;font-weight:700;letter-spacing:2.5px}
+.role{font-size:21px;font-weight:700;fill:#1f2328}
+.item{font-size:14px;fill:#656d76}
+.pill{font-size:14px;font-weight:600;fill:#1f2328}
+.chip{font-size:13px;font-weight:600;fill:#1f2328}
 .up{fill:none;stroke:#f97316;stroke-width:2.5;stroke-linecap:round}
 </style>
 <defs><marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f97316"/></marker></defs>
-<rect width="1200" height="690" fill="#ffffff"/>
-
-<g text-anchor="middle">
-<text class="stage" x="247" y="34" fill="#7c3aed">TAIL · INPUT</text><text class="role" x="247" y="63">what comes in</text><text class="item" x="247" y="88">controllers · webhooks · consumers</text><text class="item" x="247" y="108">serializers · scheduled jobs</text>
-<text class="stage" x="612" y="34" fill="#4d7c0f">BODY · DECISION</text><text class="role" x="612" y="63">what we decide</text><text class="item" x="612" y="88">cases: entry point → steps</text><text class="item" x="612" y="108">models · events · reactions</text>
-<text class="stage" x="984" y="34" fill="#db2777">TIP · OUTPUT</text><text class="role" x="984" y="63">what goes out</text><text class="item" x="984" y="88">payment · mail · broker</text>
-</g>
-
+<rect width="1200" height="720" fill="#ffffff"/>
+<g text-anchor="middle"><rect x="155" y="18" width="184" height="30" rx="15" fill="#7c3aed"/><text class="stage" x="248" y="38" fill="#ffffff">TAIL · INPUT</text><text class="role" x="247" y="80">what comes in</text><text class="item" x="247" y="106">controllers · webhooks · consumers · scheduled jobs</text></g>
+<g text-anchor="middle"><rect x="520" y="18" width="184" height="30" rx="15" fill="#a3e635"/><text class="stage" x="613" y="38" fill="#1f2328">BODY · DECISION</text><text class="role" x="612" y="80">what we decide</text><text class="item" x="612" y="106">use cases · models · events · reactions</text></g>
+<g text-anchor="middle"><rect x="907" y="18" width="184" height="30" rx="15" fill="#ec4899"/><text class="stage" x="1000" y="38" fill="#ffffff">TIP · OUTPUT</text><text class="role" x="999" y="80">what goes out</text><text class="item" x="999" y="106">payment · mail · broker</text></g>
 <g stroke-width="6" stroke-linejoin="round">
 <path d="M60 160H285L376 300L285 440H60L151 300Z" fill="#7c3aed" stroke="#7c3aed"/>
 <path d="M324 192H805L875 300L805 408H324L394 300Z" fill="#a3e635" stroke="#a3e635"/>
@@ -27,17 +24,30 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <text class="name" x="612" y="315" fill="#1f2328" style="font-size:46px">CORE</text>
 <text class="name" x="984" y="308" fill="#ffffff" style="font-size:21px">BRIDGES</text>
 </g>
-
-<g class="up"><path stroke-dasharray="6 6" d="M150 552V454" marker-end="url(#c)"/><path d="M470 552V422" marker-end="url(#c)"/><path d="M690 552V422" marker-end="url(#c)"/><path d="M900 552V428" marker-end="url(#c)"/></g>
-<text class="flow" x="164" y="502">triggers scheduled jobs</text>
-<text class="flow" x="484" y="502">1. reads the event</text><text class="flow" x="484" y="522">order.placed</text>
-<text class="flow" x="704" y="502">2. runs the reaction</text><text class="flow" x="704" y="522">OnPlaced, in a job</text>
-<text class="flow" x="914" y="502">external broadcast</text>
-
-<rect x="60" y="560" width="1080" height="76" rx="38" fill="#ffe100"/>
-<text class="name" x="100" y="607" fill="#1f2328">PLATFORM</text>
-<text class="stage" x="292" y="604" fill="#1f2328">· EXECUTION</text>
-<g text-anchor="end" fill="#1f2328" font-size="15"><text x="1100" y="592">scheduler · queue · relay · subscriptions</text><text x="1100" y="616">retries · failed jobs · tool configuration</text></g>
-
-<path class="up" stroke-dasharray="6 6" d="M62 668H96"/><text class="flow" x="108" y="673">at run time only, by configuration: platform code never names the job</text>
+<path class="up" stroke-dasharray="6 6" d="M218 584V454" marker-end="url(#c)"/>
+<rect x="123" y="503" width="190" height="36" rx="18" fill="#ffffff" stroke="#f97316" stroke-width="1.5"/>
+<g fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round"><circle cx="143" cy="521" r="9"/><path d="M143 516V521H147"/></g>
+<text class="pill" x="163" y="526">runs on schedule</text>
+<path class="up" d="M470 584V422" marker-end="url(#c)"/>
+<rect x="390" y="503" width="160" height="36" rx="18" fill="#ffffff" stroke="#f97316" stroke-width="1.5"/>
+<circle cx="410" cy="521" r="11" fill="#f97316"/><text x="410" y="526" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+<text class="pill" x="430" y="526">reads events</text>
+<path class="up" d="M710 584V422" marker-end="url(#c)"/>
+<rect x="622" y="503" width="176" height="36" rx="18" fill="#ffffff" stroke="#f97316" stroke-width="1.5"/>
+<circle cx="642" cy="521" r="11" fill="#f97316"/><text x="642" y="526" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+<text class="pill" x="662" y="526">runs reactions</text>
+<path class="up" d="M962 584V412" marker-end="url(#c)"/>
+<rect x="860" y="503" width="204" height="36" rx="18" fill="#ffffff" stroke="#f97316" stroke-width="1.5"/>
+<circle cx="880" cy="521" r="11" fill="#f97316"/><text x="880" y="526" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+<text class="pill" x="900" y="526">broadcasts outside</text>
+<rect x="60" y="590" width="1080" height="92" rx="22" fill="#ffe100"/>
+<text class="name" x="96" y="637" fill="#1f2328">PLATFORM</text><text class="stage" x="97" y="662" fill="#1f2328">EXECUTION</text>
+<g text-anchor="middle"><rect x="984" y="603" width="132" height="28" rx="14" fill="#ffffff" fill-opacity=".75"/><text class="chip" x="1050" y="622">subscriptions</text></g>
+<g text-anchor="middle"><rect x="898" y="603" width="76" height="28" rx="14" fill="#ffffff" fill-opacity=".75"/><text class="chip" x="936" y="622">relay</text></g>
+<g text-anchor="middle"><rect x="808" y="603" width="80" height="28" rx="14" fill="#ffffff" fill-opacity=".75"/><text class="chip" x="848" y="622">queue</text></g>
+<g text-anchor="middle"><rect x="694" y="603" width="104" height="28" rx="14" fill="#ffffff" fill-opacity=".75"/><text class="chip" x="746" y="622">scheduler</text></g>
+<g text-anchor="middle"><rect x="954" y="641" width="162" height="28" rx="14" fill="#ffffff" fill-opacity=".75"/><text class="chip" x="1035" y="660">tool configuration</text></g>
+<g text-anchor="middle"><rect x="834" y="641" width="110" height="28" rx="14" fill="#ffffff" fill-opacity=".75"/><text class="chip" x="889" y="660">failed jobs</text></g>
+<g text-anchor="middle"><rect x="738" y="641" width="86" height="28" rx="14" fill="#ffffff" fill-opacity=".75"/><text class="chip" x="781" y="660">retries</text></g>
+<text class="item" x="600" y="708" text-anchor="middle">dashed line: at run time only, by configuration; platform code never names the job</text>
 </svg>
