@@ -1,12 +1,23 @@
 ---
 name: patterns
 description: Apply when writing or reviewing any code. Clean code principles only; the project's architecture lives in ARCHITECTURE.md (br4zz4:architecture).
-version: 2.1.0
+version: 2.2.0
 ---
 
 # br4zz4:patterns
 
 > Write code that makes you proud. Simple, readable, maintainable. A senior doesn't write more — they write better.
+
+## Hard rules
+
+They hold in every language and every project, tests included. No exception for existing habits of the file or the project.
+
+- **Code is written in English:** identifiers, file names, test descriptions, log and developer error messages, and the few comments allowed. The language of the conversation or of the team never changes this. Text a person reads in the product is not code: it lives in translation files (i18n), in whatever language it needs.
+- **No explanatory comments.** Good code explains itself; when it seems to need a comment, rename or extract until it does not. This covers section markers and doc comments on internal code. What stays: directives a tool reads (shebang, magic comments, lint directives) and the reference documentation of a published public API or endpoint.
+
+A comment or name that breaks these rules in a line you are changing is fixed in the same change; do not sweep untouched files without being asked.
+
+---
 
 ## Core Principles
 
@@ -31,7 +42,6 @@ version: 2.1.0
 - Names reveal intent: `install_recipe`, not `do_thing`
 - Functions do one thing and do it well
 - Short functions — if it doesn't fit on a screen, split it
-- No explanatory comments in code; only documentation of features, APIs and public contracts (docstrings, JSDoc, endpoint docs)
 
 ---
 
