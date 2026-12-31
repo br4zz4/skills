@@ -18,9 +18,9 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 </g>
 
 <g stroke-width="6" stroke-linejoin="round">
-<path d="M60 160H262L338 212L378 280L338 348L262 400H60L138 280Z" fill="#7c3aed" stroke="#7c3aed"/>
-<path d="M356 212H814L854 280L814 348H356L396 280Z" fill="#a3e635" stroke="#a3e635"/>
-<path d="M802 140L1140 280L802 420L872 280Z" fill="#ec4899" stroke="#ec4899"/>
+<path d="M60 160H262L340 280L262 400H60L138 280Z" fill="#7c3aed" stroke="#7c3aed"/>
+<path d="M314 212H814L858 280L814 348H314L358 280Z" fill="#a3e635" stroke="#a3e635"/>
+<path d="M785 140L1140 280L785 420L876 280Z" fill="#ec4899" stroke="#ec4899"/>
 </g>
 <g text-anchor="middle">
 <text class="name" x="244" y="289" fill="#ffffff">PORTS</text>
@@ -28,7 +28,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <text class="name" x="955" y="288" fill="#ffffff" style="font-size:21px">BRIDGES</text>
 </g>
 
-<g class="up"><path stroke-dasharray="6 6" d="M150 512V412" marker-end="url(#c)"/><path d="M470 512V362" marker-end="url(#c)"/><path d="M690 512V362" marker-end="url(#c)"/><path d="M900 512V394" marker-end="url(#c)"/></g>
+<g class="up"><path stroke-dasharray="6 6" d="M150 512V412" marker-end="url(#c)"/><path d="M470 512V362" marker-end="url(#c)"/><path d="M690 512V362" marker-end="url(#c)"/><path d="M900 512V390" marker-end="url(#c)"/></g>
 <text class="flow" x="164" y="462">triggers scheduled jobs</text>
 <text class="flow" x="484" y="462">1. reads the event</text><text class="flow" x="484" y="482">order.placed</text>
 <text class="flow" x="704" y="462">2. runs the reaction</text><text class="flow" x="704" y="482">OnPlaced, in a job</text>
