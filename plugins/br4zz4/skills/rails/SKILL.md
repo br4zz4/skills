@@ -1,7 +1,7 @@
 ---
 name: rails
 description: Use when writing or reviewing Rails code. Applies Arrow Architecture (ports, core, bridges, platform) to Rails.
-version: 1.13.0
+version: 1.14.0
 ---
 
 # commons:rails
@@ -103,7 +103,7 @@ Rails.configuration.x.checkout.retry_limit
 - ENV is for what the deploy injects. It never has a default in code (see "Environment variables — never default").
 - Secrets never go in YAML: they belong in Rails credentials or ward (`br4zz4:credentials`).
 - Large fixed text, such as AI instructions, goes in its own YAML file per subject (`config/prompts/<subject>.yml`, read with `config_for("prompts/<subject>")`), not in a constant or a database row.
-- Screen text goes in `config/locales`.
+- Text shown to people goes in `config/locales` (see "I18n — always").
 
 ## Folder layout
 
@@ -139,6 +139,61 @@ app/
 ```
 
 `rails generate` still writes to the default folders — create files by hand in the right layer.
+
+## Classes and modules — compact style
+
+Never nest `module`/`class` blocks only to namespace. Write the full name in one line:
+
+```ruby
+# BAD
+module CardLinks
+  class Change
+  end
+end
+
+# GOOD
+class CardLinks::Change
+end
+```
+
+This covers every Ruby file of the app, tests included, and applies to modules too (`module Events::Relay`). A `module CardLinks` that defines the namespace itself, with its own methods or constants, is not nesting.
+
+Compact style changes constant lookup: inside `class CardLinks::Change`, a sibling is not found by its short name, so write `CardLinks::Link`, not `Link`. Outside Zeitwerk autoload (`lib/` gems, plain scripts), require the parent before the compact definition.
+
+**Lint it.** The project's RuboCop config must enforce this. When it does not, add it in the same change (`rubocop-rails-omakase` leaves the cop off, so `Enabled: true` is needed):
+
+```yaml
+# .rubocop.yml
+Style/ClassAndModuleChildren:
+  Enabled: true
+  EnforcedStyle: compact
+```
+
+A module with its own RuboCop config needs the rule there too. Fix existing files with `rubocop -A --only Style/ClassAndModuleChildren` (the autocorrect is unsafe because of the lookup change): review the short constant names in the diff and run the tests.
+
+## I18n — always
+
+Every text a person reads goes through I18n, even in a single-language app: views, components, flash and redirect notices, validation and failure messages, mail subjects and bodies, notifications and JavaScript-rendered text (passed in from the view). Logs and messages only developers see stay plain.
+
+```ruby
+# BAD
+redirect_to carts_path, notice: "Order placed"
+
+# GOOD — lazy lookup in controllers and views: carts.create.success
+redirect_to carts_path, notice: t(".success")
+```
+
+Attribute and model names come from `activerecord.*` keys; dates and money use `l` and `number_to_currency`. Never build a sentence by concatenating translations: use one key with interpolation, and `count:` for plurals.
+
+**Lint it.** When the project does not enforce it yet, add it in the same change. RuboCop covers Ruby:
+
+```yaml
+# .rubocop.yml
+Rails/I18nLocaleTexts:
+  Enabled: true
+```
+
+That cop does not read templates: for ERB, enable the `HardCodedString` linter of `erb_lint` and run it with the project's lint command. Set `config.i18n.raise_on_missing_translations = true` in development and test so a missing key fails.
 
 ## Ports
 
@@ -753,6 +808,8 @@ The pipeline forbids the Autofix to edit `run/`, `ci/` and `e2e/`, so the hooks 
 ## Review checklist
 
 - Would a PM understand the file tree?
+- Any text a person reads written in the code instead of going through I18n?
+- Any nested `module`/`class` used only to namespace, or RuboCop not enforcing `Style/ClassAndModuleChildren: compact`?
 - Does every test show in its arrange what the result depends on, with no hidden `setup` data or random fixtures?
 - Does `run/test` use `BASE_SHA`, and do `run/regression` and `run/e2e` exist, with the e2e tests in `e2e/` and no database access?
 - Any internal name as a string where a symbol or enum fits, or a value that varies written in a `.rb` config file instead of YAML or ENV?
