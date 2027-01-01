@@ -42,7 +42,7 @@ The deliverable is a clickable prototype of everything being altered. Every cont
 - Shape is part of size and position: keep real heights, paddings, gaps and radii.
 - All text reads clearly on its background, status colours included: pale red or green on a light tone is a defect.
 - Keep the greys light. A wireframe has no dark mode: theme belongs to high fidelity, and near-black reads as dark mode.
-- Colour marks only what the change adds or alters, so it reads at a glance. Use the primary colour of the product's design system. With no colour defined yet, or a primary that is black, grey or red, fall back to purple (`#6d28d9`). Say so in a legend.
+- Colour marks only what the change adds or alters, so it reads at a glance. Use the primary colour of the product's design system. With no colour defined yet, or a primary that is black, grey or red, fall back to purple (`#6d28d9`). Say so in the message that delivers it, never in a box drawn on the screen.
 - Everything inside the changed block is a shade of that colour: background, text, borders, buttons and samples. Nothing grey or white stays inside it. An existing container that only gains a block stays grey; colour the new block.
 
 ## Measure before drawing
@@ -103,7 +103,8 @@ These apply to what the change adds or alters, in wireframe and high fidelity, a
 **Truth**
 - Names, roles, texts and rules come from the product and its code. Do not invent them; if the person asks for something the product does not do today, say so.
 - A correction from the person applies to every similar place, not only to the one they pointed at.
-- When the screen shows something that must run for real (a build, a preview of a branch), say what in the prototype is simulated and write down what has to run.
+- When the screen shows something that must run for real (a build, a preview of a branch), say what in the prototype is simulated and write down what has to run, outside the screen.
+- The screen shows only the product. Do not draw your own legend, explanation box, usage instructions or simulation notice on it, docked or floating. Use the viewer's notes field when the platform has one.
 
 ## Proportion, standard and hierarchy
 
@@ -129,8 +130,8 @@ Everything you draw or change is proportional, standard and ranked. These apply 
 - A control with two lines puts the current value on top and, smaller, what it is and the position below ("3/5 items"). Controls that open a list show the same caret.
 
 **Floating chrome**
-- A floating bar, legend or tool never covers content: the content area ends above it, on narrow screens too.
-- Explanatory text over a screen can be collapsed by the person and brought back from the same place.
+- A floating bar or tool floats over the content: do not reserve a strip for it. Keep it compact and let the person collapse or hide it.
+- Explanatory text shown by a viewer can be collapsed by the person and brought back from the same place.
 - Size it by its role: it is support, so it stays compact next to the content it controls.
 
 **Check it**
